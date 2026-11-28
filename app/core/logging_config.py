@@ -81,11 +81,38 @@ class JSONFormatter(logging.Formatter):
             ),
         }
 
+        # Request tracking
         request_id = getattr(record, "request_id", None)
 
-        if request_id:
+        if isinstance(request_id, str) and request_id:
             log_data["request_id"] = request_id
 
+        # Allowlisted Groq diagnostic metadata only
+        groq_error_type = getattr(
+            record,
+            "groq_error_type",
+            None,
+        )
+
+        if (
+            isinstance(groq_error_type, str)
+            and groq_error_type.isidentifier()
+        ):
+            log_data["groq_error_type"] = groq_error_type[:100]
+
+        groq_status_code = getattr(
+            record,
+            "groq_status_code",
+            None,
+        )
+
+        if (
+            isinstance(groq_status_code, int)
+            and not isinstance(groq_status_code, bool)
+        ):
+            log_data["groq_status_code"] = groq_status_code
+
+        # Exception details are redacted before logging
         if record.exc_info:
             exception_text = self.formatException(
                 record.exc_info
