@@ -36,7 +36,6 @@ class LLMService:
     MAX_TOOL_CALLS = 5
 
     # Only read-only customer support tools are available to the AI.
-    # Complaint submission is handled separately by the API layer.
     TOOL_DEFINITIONS = [
         {
             "type": "function",
@@ -234,15 +233,15 @@ Report the detected language using the supported language code.
         messages: list[dict[str, Any]],
         tool_choice: str = "auto",
     ):
-        """Send a Groq request with the available local tools."""
+        """Send a Groq request with compatible GPT-OSS settings."""
 
-        # Do not combine JSON response_format with tool calling.
         return self.client.chat.completions.create(
             model=self.model,
             messages=messages,
             tools=self.TOOL_DEFINITIONS,
             tool_choice=tool_choice,
             parallel_tool_calls=False,
+            reasoning_format="hidden",
             temperature=0.2,
             max_completion_tokens=1024,
         )
