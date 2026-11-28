@@ -35,15 +35,56 @@ def chat_with_ai(
             detail=str(exc),
         ) from exc
 
-    except (
-        APIConnectionError,
-        APITimeoutError,
-        APIStatusError,
-    ) as exc:
+    except APIStatusError as exc:
+        # Log only safe diagnostic metadata.
+        # Never log the exception message or request headers.
+        status_code = getattr(exc, "status_code", None)
 
         logger.error(
-            "Groq AI provider request failed.",
-            extra={"request_id": request_id},
+            "Groq provider returned an HTTP error.",
+            extra={
+                "request_id": request_id,
+                "groq_error_type": type(exc).__name__,
+                "groq_status_code": (
+                    status_code
+                    if isinstance(status_code, int)
+                    else None
+                ),
+            },
+        )
+
+        raise HTTPException(
+            status_code=502,
+            detail=(
+                "The AI service is temporarily unavailable. "
+                "Please try again later."
+            ),
+        ) from exc
+
+    except APITimeoutError as exc:
+        logger.error(
+            "Groq provider request timed out.",
+            extra={
+                "request_id": request_id,
+                "groq_error_type": type(exc).__name__,
+            },
+        )
+
+        raise HTTPException(
+            status_code=502,
+            detail=(
+                "The AI service is temporarily unavailable. "
+                "Please try again later."
+            ),
+        ) from exc
+
+    except APIConnectionError as exc:
+        logger.error(
+            "Could not connect to Groq provider.",
+            extra={
+                "request_id": request_id,
+                "groq_error_type": type(exc).__name__,
+            },
         )
 
         raise HTTPException(
