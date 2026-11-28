@@ -454,3 +454,45 @@ If you find this project interesting, explore the repository, follow its develop
 
 **Built with Python, FastAPI, Groq, and GPT-OSS 20B.**
 
+
+## Complaint Confirmation & Security Testing
+
+The complaint submission workflow uses a short-lived, single-use confirmation token to help prevent unauthorized changes to complaint details and token replay.
+
+### Workflow
+
+1. **Request Confirmation:** Submit the customer's phone number, complaint category, and description to `POST /api/v1/complaints/confirmation`.
+2. **Receive Token:** The API generates a confirmation token with a 5-minute expiry.
+3. **Submit Complaint:** Send the token and the exact same complaint details to `POST /api/v1/complaints/submit`.
+4. **Verify & Consume:** The server validates the token, expiry, and complaint details. A successfully verified token can only be used once.
+
+### Live API Security Test Results
+
+| Test Case | Expected HTTP Status | Actual HTTP Status | Result |
+|---|---:|---:|---|
+| Valid Token Submission | 200 | 200 | PASS |
+| Token Reuse Prevention | 403 | 403 | PASS |
+| Expired Token Rejection | 403 | 403 | PASS |
+| Description Tampering Prevention | 403 | 403 | PASS |
+| Phone Number Tampering Prevention | 403 | 403 | PASS |
+| Category Tampering Prevention | 403 | 403 | PASS |
+
+**Result: 6/6 live API workflow tests passed.**
+
+### Security Notes & Production Considerations
+
+- Confirmation tokens are generated using secure random values.
+- Only token hashes are stored in the in-memory token store.
+- Tokens expire after 5 minutes.
+- Successfully used tokens cannot be reused.
+- Complaint details must match the details bound to the confirmation token.
+- The AI assistant does not have access to the complaint submission function or confirmation tokens.
+
+**Current limitations:**
+
+- Token storage is in-memory and is cleared when the application restarts.
+- In-memory storage is not shared across multiple application workers.
+- The confirmation endpoint does not independently authenticate customer identity.
+- Production deployment should use authenticated customer sessions, persistent token storage, appropriate rate limiting, and reliable transaction handling.
+
+**Note:** These tests validate the complaint confirmation workflow and its tampering/replay protections. They do not constitute a complete security audit or prove full production security.
