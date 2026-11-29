@@ -18,7 +18,6 @@ class SensitiveDataRedactor:
     """Mask common sensitive information before logging."""
 
     PATTERNS = [
-        # API keys and authorization tokens
         (
             re.compile(
                 r"(?i)\b(api[_-]?key|access[_-]?token|"
@@ -27,8 +26,6 @@ class SensitiveDataRedactor:
             ),
             r"\1\2[REDACTED]",
         ),
-
-        # Passwords, OTPs and PINs
         (
             re.compile(
                 r"(?i)\b(password|passwd|otp|pin)\b"
@@ -36,8 +33,6 @@ class SensitiveDataRedactor:
             ),
             r"\1\2[REDACTED]",
         ),
-
-        # Email addresses
         (
             re.compile(
                 r"\b[A-Za-z0-9._%+-]+"
@@ -45,8 +40,6 @@ class SensitiveDataRedactor:
             ),
             "[REDACTED_EMAIL]",
         ),
-
-        # International or local phone-like numbers
         (
             re.compile(
                 r"(?<!\w)(?:\+?\d[\d\s().-]{7,}\d)(?!\w)"
@@ -57,8 +50,6 @@ class SensitiveDataRedactor:
 
     @classmethod
     def redact(cls, value):
-        """Redact sensitive patterns from text."""
-
         if not isinstance(value, str):
             return value
 
@@ -69,7 +60,7 @@ class SensitiveDataRedactor:
 
 
 class JSONFormatter(logging.Formatter):
-    """Format log records as structured, redacted JSON."""
+    """Format structured logs with sensitive-data protection."""
 
     def format(self, record):
         log_data = {
@@ -81,45 +72,45 @@ class JSONFormatter(logging.Formatter):
             ),
         }
 
-        # Request tracking
         request_id = getattr(record, "request_id", None)
 
         if isinstance(request_id, str) and request_id:
             log_data["request_id"] = request_id
 
-        # Allowlisted Groq diagnostic metadata only
-        groq_error_type = getattr(
-            record,
-            "groq_error_type",
-            None,
-        )
+        # Safe Groq diagnostic fields
+        safe_fields = {
+            "groq_error_type": 100,
+            "groq_provider_type": 100,
+            "groq_provider_code": 100,
+            "groq_provider_message": 300,
+        }
 
-        if (
-            isinstance(groq_error_type, str)
-            and groq_error_type.isidentifier()
-        ):
-            log_data["groq_error_type"] = groq_error_type[:100]
+        for field, max_length in safe_fields.items():
+            value = getattr(record, field, None)
 
-        groq_status_code = getattr(
+            if isinstance(value, str):
+                log_data[field] = SensitiveDataRedactor.redact(
+                    value[:max_length]
+                )
+
+        status_code = getattr(
             record,
             "groq_status_code",
             None,
         )
 
         if (
-            isinstance(groq_status_code, int)
-            and not isinstance(groq_status_code, bool)
+            isinstance(status_code, int)
+            and not isinstance(status_code, bool)
         ):
-            log_data["groq_status_code"] = groq_status_code
+            log_data["groq_status_code"] = status_code
 
-        # Exception details are redacted before logging
         if record.exc_info:
             exception_text = self.formatException(
                 record.exc_info
             )
-
-            log_data["exception"] = (
-                SensitiveDataRedactor.redact(exception_text)
+            log_data["exception"] = SensitiveDataRedactor.redact(
+                exception_text
             )
 
         return json.dumps(
@@ -137,17 +128,14 @@ def setup_logging():
     app_logger.setLevel(logging.INFO)
     app_logger.propagate = False
 
-    # Avoid duplicate handlers
     if app_logger.handlers:
         return app_logger
 
     formatter = JSONFormatter()
 
-    # Console logging
     console_handler = logging.StreamHandler()
     console_handler.setFormatter(formatter)
 
-    # Rotating file logging
     file_handler = RotatingFileHandler(
         LOG_FILE,
         maxBytes=5 * 1024 * 1024,
@@ -162,5 +150,4 @@ def setup_logging():
     return app_logger
 
 
-# Reusable application logger
 logger = setup_logging()
