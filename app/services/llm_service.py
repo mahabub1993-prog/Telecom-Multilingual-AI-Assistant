@@ -1,4 +1,3 @@
-
 import json
 from typing import Any
 
@@ -233,7 +232,13 @@ Report the detected language using the supported language code.
         messages: list[dict[str, Any]],
         tool_choice: str = "auto",
     ):
-        """Send a Groq request with compatible GPT-OSS settings."""
+        """
+        Send a Groq request using GPT-OSS-compatible parameters.
+
+        GPT-OSS 20B does not support reasoning_format.
+        include_reasoning=False prevents reasoning content from
+        being included in the assistant response.
+        """
 
         return self.client.chat.completions.create(
             model=self.model,
@@ -241,7 +246,7 @@ Report the detected language using the supported language code.
             tools=self.TOOL_DEFINITIONS,
             tool_choice=tool_choice,
             parallel_tool_calls=False,
-            reasoning_format="hidden",
+            include_reasoning=False,
             temperature=0.2,
             max_completion_tokens=1024,
         )
@@ -262,6 +267,12 @@ Report the detected language using the supported language code.
 
         tool_name = getattr(function, "name", None)
         raw_arguments = getattr(function, "arguments", None)
+
+        if not isinstance(tool_name, str) or not tool_name.strip():
+            return {
+                "success": False,
+                "error": "Invalid tool name.",
+            }
 
         try:
             if isinstance(raw_arguments, str):
@@ -403,15 +414,41 @@ Report the detected language using the supported language code.
             assistant_tool_calls = []
 
             for tool_call in tool_calls:
-                function = tool_call.function
+                function = getattr(tool_call, "function", None)
+
+                if function is None:
+                    raise RuntimeError(
+                        "Groq returned an invalid tool-call structure."
+                    )
+
+                tool_call_id = getattr(tool_call, "id", None)
+                function_name = getattr(function, "name", None)
+                function_arguments = getattr(function, "arguments", None)
+
+                if not isinstance(tool_call_id, str) or not tool_call_id:
+                    raise RuntimeError(
+                        "Groq returned an invalid tool-call ID."
+                    )
+
+                if not isinstance(function_name, str) or not function_name:
+                    raise RuntimeError(
+                        "Groq returned an invalid tool-call name."
+                    )
 
                 assistant_tool_calls.append(
                     {
-                        "id": tool_call.id,
+                        "id": tool_call_id,
                         "type": "function",
                         "function": {
-                            "name": function.name,
-                            "arguments": function.arguments,
+                            "name": function_name,
+                            "arguments": (
+                                function_arguments
+                                if isinstance(function_arguments, str)
+                                else json.dumps(
+                                    function_arguments,
+                                    ensure_ascii=False,
+                                )
+                            ),
                         },
                     }
                 )
@@ -427,9 +464,15 @@ Report the detected language using the supported language code.
             for tool_call in tool_calls:
 
                 tool_call_id = getattr(tool_call, "id", None)
+                function = getattr(tool_call, "function", None)
+
+                if function is None:
+                    raise RuntimeError(
+                        "Groq returned an invalid tool-call structure."
+                    )
 
                 function_name = getattr(
-                    tool_call.function,
+                    function,
                     "name",
                     "unknown",
                 )
