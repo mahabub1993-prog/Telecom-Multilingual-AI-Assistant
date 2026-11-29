@@ -11,6 +11,45 @@ from app.services.safety_service import safety_service
 router = APIRouter(prefix="/chat", tags=["Chat"])
 
 
+def get_safe_groq_error_details(exc: APIStatusError) -> dict:
+    """Extract limited provider error details without logging secrets."""
+
+    body = getattr(exc, "body", None)
+
+    error_data = (
+        body.get("error")
+        if isinstance(body, dict)
+        else None
+    )
+
+    if not isinstance(error_data, dict):
+        error_data = {}
+
+    message = error_data.get("message")
+    provider_type = error_data.get("type")
+    provider_code = error_data.get("code")
+
+    if not isinstance(message, str):
+        message = getattr(exc, "message", None)
+
+    if not isinstance(message, str):
+        message = "Provider did not supply an error message."
+
+    return {
+        "groq_provider_message": " ".join(message.split())[:300],
+        "groq_provider_type": (
+            provider_type[:100]
+            if isinstance(provider_type, str)
+            else None
+        ),
+        "groq_provider_code": (
+            str(provider_code)[:100]
+            if provider_code is not None
+            else None
+        ),
+    }
+
+
 @router.post("/", response_model=ChatResponse)
 def chat_with_ai(
     request: Request,
@@ -36,9 +75,9 @@ def chat_with_ai(
         ) from exc
 
     except APIStatusError as exc:
-        # Log only safe diagnostic metadata.
-        # Never log the exception message or request headers.
         status_code = getattr(exc, "status_code", None)
+
+        diagnostic_details = get_safe_groq_error_details(exc)
 
         logger.error(
             "Groq provider returned an HTTP error.",
@@ -50,6 +89,7 @@ def chat_with_ai(
                     if isinstance(status_code, int)
                     else None
                 ),
+                **diagnostic_details,
             },
         )
 
