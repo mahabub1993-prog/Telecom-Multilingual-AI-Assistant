@@ -1,3 +1,4 @@
+
 import json
 from typing import Any
 
@@ -233,11 +234,14 @@ Report the detected language using the supported language code.
         tool_choice: str = "auto",
     ):
         """
-        Send a Groq request using GPT-OSS-compatible parameters.
+        Send a Groq request using GPT-OSS-compatible tool calling.
 
-        GPT-OSS 20B does not support reasoning_format.
-        include_reasoning=False prevents reasoning content from
-        being included in the assistant response.
+        GPT-OSS 20B does not support parallel tool calls.
+        disable_tool_validation prevents malformed model-generated
+        tool names from causing provider-side validation errors.
+
+        Every returned tool name is checked against our local
+        allowlist before execution.
         """
 
         return self.client.chat.completions.create(
@@ -246,6 +250,7 @@ Report the detected language using the supported language code.
             tools=self.TOOL_DEFINITIONS,
             tool_choice=tool_choice,
             parallel_tool_calls=False,
+            disable_tool_validation=True,
             include_reasoning=False,
             temperature=0.2,
             max_completion_tokens=1024,
@@ -272,6 +277,17 @@ Report the detected language using the supported language code.
             return {
                 "success": False,
                 "error": "Invalid tool name.",
+            }
+
+        allowed_tool_names = {
+            item["function"]["name"]
+            for item in self.TOOL_DEFINITIONS
+        }
+
+        if tool_name not in allowed_tool_names:
+            return {
+                "success": False,
+                "error": "Requested tool is not available.",
             }
 
         try:
