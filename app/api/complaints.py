@@ -1,6 +1,9 @@
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
+from app.core.database import get_db
 from app.core.logging_config import logger
 from app.schemas.complaint import (
     ComplaintConfirmationRequest,
@@ -25,8 +28,9 @@ router = APIRouter(prefix="/complaints", tags=["Complaints"])
 def request_complaint_confirmation(
     request: Request,
     complaint_request: ComplaintConfirmationRequest,
+    db: Session = Depends(get_db),
 ):
-    """Issue a short-lived token for the supplied complaint details."""
+    """Issue and persist a short-lived confirmation token."""
 
     request_id = getattr(
         request.state,
@@ -34,16 +38,37 @@ def request_complaint_confirmation(
         "unavailable",
     )
 
-    result = issue_confirmation_token(
-        phone_number=complaint_request.phone_number,
-        category=complaint_request.category,
-        description=complaint_request.description,
-    )
+    try:
+        result = issue_confirmation_token(
+            phone_number=complaint_request.phone_number,
+            category=complaint_request.category,
+            description=complaint_request.description,
+            db=db,
+        )
 
-    if not result["success"]:
+        if not result["success"]:
+            db.rollback()
+            raise HTTPException(
+                status_code=400,
+                detail=result["error"],
+            )
+
+        db.commit()
+
+    except HTTPException:
+        raise
+
+    except SQLAlchemyError:
+        db.rollback()
+
+        logger.exception(
+            "Database error while issuing confirmation token.",
+            extra={"request_id": request_id},
+        )
+
         raise HTTPException(
-            status_code=400,
-            detail=result["error"],
+            status_code=500,
+            detail="Unable to issue confirmation token. Please try again later.",
         )
 
     logger.info(
@@ -61,8 +86,11 @@ def request_complaint_confirmation(
 def submit_confirmed_complaint(
     request: Request,
     submission: ComplaintSubmissionRequest,
+    db: Session = Depends(get_db),
 ):
-    """Validate and consume a token before submitting a complaint."""
+    """
+    Atomically consume the confirmation token and create the complaint.
+    """
 
     request_id = getattr(
         request.state,
@@ -70,45 +98,80 @@ def submit_confirmed_complaint(
         "unavailable",
     )
 
-    verification = consume_confirmation_token(
-        token=submission.confirmation_token,
-        phone_number=submission.phone_number,
-        category=submission.category,
-        description=submission.description,
-    )
+    try:
+        # ----------------------------------------------------
+        # Step 1: Verify and atomically consume token
+        # ----------------------------------------------------
 
-    if not verification["success"]:
-        raise HTTPException(
-            status_code=403,
-            detail=verification["error"],
+        verification = consume_confirmation_token(
+            token=submission.confirmation_token,
+            phone_number=submission.phone_number,
+            category=submission.category,
+            description=submission.description,
+            db=db,
         )
 
-    # The application API controls complaint submission.
-    # The AI model cannot access this internal service.
-    result = create_complaint(
-        phone_number=submission.phone_number,
-        category=submission.category,
-        description=submission.description,
-    )
+        if not verification["success"]:
+            db.rollback()
 
-    if not result["success"]:
-        logger.warning(
-            "Complaint submission failed after token verification.",
+            raise HTTPException(
+                status_code=403,
+                detail=verification["error"],
+            )
+
+        # ----------------------------------------------------
+        # Step 2: Create complaint in the same transaction
+        # ----------------------------------------------------
+
+        result = create_complaint(
+            phone_number=submission.phone_number,
+            category=submission.category,
+            description=submission.description,
+            db=db,
+        )
+
+        if not result["success"]:
+            db.rollback()
+
+            logger.warning(
+                "Complaint creation failed; transaction rolled back.",
+                extra={"request_id": request_id},
+            )
+
+            raise HTTPException(
+                status_code=500,
+                detail=result["error"],
+            )
+
+        # ----------------------------------------------------
+        # Step 3: Commit both operations together
+        # ----------------------------------------------------
+
+        db.commit()
+
+        logger.info(
+            "Complaint submitted successfully.",
+            extra={"request_id": request_id},
+        )
+
+        return {
+            "success": True,
+            "message": result["message"],
+            "complaint": result["complaint"],
+        }
+
+    except HTTPException:
+        raise
+
+    except SQLAlchemyError:
+        db.rollback()
+
+        logger.exception(
+            "Database transaction failed during complaint submission.",
             extra={"request_id": request_id},
         )
 
         raise HTTPException(
-            status_code=400,
-            detail=result["error"],
+            status_code=500,
+            detail="Unable to submit complaint. Please try again later.",
         )
-
-    logger.info(
-        "Complaint submitted successfully.",
-        extra={"request_id": request_id},
-    )
-
-    return {
-        "success": True,
-        "message": result["message"],
-        "complaint": result["complaint"],
-    }

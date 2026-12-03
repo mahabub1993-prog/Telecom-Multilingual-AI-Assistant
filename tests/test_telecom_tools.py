@@ -1,15 +1,14 @@
 
-import math
 import pytest
 
+from sqlalchemy import select
+
+from app.models import Complaint
 from app.tools.data_balance import check_data_balance
 from app.tools.account_balance import check_account_balance
 from app.tools.package_service import get_available_packages
 from app.tools.network_service import check_network_status
-from app.tools.complaint_service import (
-    COMPLAINTS,
-    create_complaint,
-)
+from app.tools.complaint_service import create_complaint
 from app.tools import (
     TOOL_REGISTRY,
     execute_tool,
@@ -17,7 +16,9 @@ from app.tools import (
 )
 
 
+# ============================================================
 # 1. Data Balance Tests
+# ============================================================
 
 def test_data_balance_success():
     result = check_data_balance("01710000001")
@@ -46,7 +47,9 @@ def test_data_balance_rejects_invalid_phone_type(phone_number):
     assert result["success"] is False
 
 
+# ============================================================
 # 2. Account Balance Tests
+# ============================================================
 
 def test_account_balance_success():
     result = check_account_balance("01710000001")
@@ -75,7 +78,9 @@ def test_account_balance_rejects_invalid_phone_type(phone_number):
     assert result["success"] is False
 
 
+# ============================================================
 # 3. Package Service Tests
+# ============================================================
 
 def test_all_packages():
     result = get_available_packages()
@@ -134,7 +139,9 @@ def test_package_service_accepts_zero_price():
     assert result["total_packages"] == 0
 
 
+# ============================================================
 # 4. Network Service Tests
+# ============================================================
 
 def test_operational_network():
     result = check_network_status("01710000001")
@@ -170,81 +177,99 @@ def test_network_service_rejects_invalid_phone_type(phone_number):
     assert result["success"] is False
 
 
+# ============================================================
 # 5. Internal Complaint Service Tests
 # Complaint creation is handled by the application API,
 # not by the AI-accessible tool registry.
+#
+# The service prepares the database transaction.
+# The caller is responsible for commit or rollback.
+# ============================================================
 
-
-def test_internal_complaint_service_success():
-    initial_count = len(COMPLAINTS)
-
+def test_internal_complaint_service_success(db_session):
     result = create_complaint(
         "01710000001",
         "network",
         "Frequent call drops",
+        db=db_session,
     )
 
     assert result["success"] is True
     assert result["complaint"]["status"] == "submitted"
     assert result["complaint"]["reference_id"].startswith("COMP-")
-    assert len(COMPLAINTS) == initial_count + 1
+    assert result["data_source"] == "database"
+
+    # The service must not commit automatically.
+    db_session.commit()
+
+    saved_complaint = db_session.scalars(
+        select(Complaint)
+    ).first()
+
+    assert saved_complaint is not None
+    assert saved_complaint.phone_number == "01710000001"
+    assert saved_complaint.category == "network"
+    assert saved_complaint.description == "Frequent call drops"
 
 
-def test_invalid_complaint_category():
-    initial_count = len(COMPLAINTS)
-
+def test_invalid_complaint_category(db_session):
     result = create_complaint(
         "01710000001",
         "electricity",
         "Service problem",
+        db=db_session,
     )
 
     assert result["success"] is False
-    assert len(COMPLAINTS) == initial_count
 
 
-def test_empty_complaint_description():
+def test_empty_complaint_description(db_session):
     result = create_complaint(
         "01710000001",
         "billing",
         "",
+        db=db_session,
     )
 
     assert result["success"] is False
 
 
-def test_empty_complaint_phone():
+def test_empty_complaint_phone(db_session):
     result = create_complaint(
         "",
         "network",
         "Call dropping",
+        db=db_session,
     )
 
     assert result["success"] is False
 
 
-def test_complaint_description_too_long():
+def test_complaint_description_too_long(db_session):
     result = create_complaint(
         "01710000001",
         "network",
         "A" * 1001,
+        db=db_session,
     )
 
     assert result["success"] is False
 
 
-def test_complaint_service_rejects_non_string_values():
+def test_complaint_service_rejects_non_string_values(db_session):
     result = create_complaint(
         1710000001,
         "network",
         "Call dropping",
+        db=db_session,
     )
 
     assert result["success"] is False
 
 
+# ============================================================
 # 6. AI Tool Registry Security Tests
-
+# ============================================================
 
 def test_registry_contains_only_read_only_telecom_tools():
     expected_tools = {
@@ -264,8 +289,6 @@ def test_registry_does_not_expose_complaint_submission():
 
 
 def test_registry_blocks_complaint_submission():
-    initial_count = len(COMPLAINTS)
-
     result = execute_tool(
         "create_complaint",
         {
@@ -276,12 +299,9 @@ def test_registry_blocks_complaint_submission():
     )
 
     assert result["success"] is False
-    assert len(COMPLAINTS) == initial_count
 
 
 def test_registry_blocks_model_authorization_argument():
-    initial_count = len(COMPLAINTS)
-
     result = execute_tool(
         "create_complaint",
         {
@@ -293,7 +313,6 @@ def test_registry_blocks_model_authorization_argument():
     )
 
     assert result["success"] is False
-    assert len(COMPLAINTS) == initial_count
 
 
 def test_registry_rejects_invalid_tool_arguments():

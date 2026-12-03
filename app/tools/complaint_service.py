@@ -1,7 +1,11 @@
 
-from datetime import datetime, timezone
-from typing import Any
 from uuid import uuid4
+
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from app.core.logging_config import logger
+from app.models import Complaint
 
 
 ALLOWED_CATEGORIES = {
@@ -14,23 +18,22 @@ ALLOWED_CATEGORIES = {
 }
 
 
-# In-memory demo complaint storage.
-# Complaints reset when the application restarts.
-COMPLAINTS: list[dict[str, Any]] = []
-
-
 def create_complaint(
     phone_number: str,
     category: str,
     description: str,
-) -> dict[str, Any]:
+    db: Session,
+) -> dict:
     """
-    Create a demo telecom customer complaint.
+    Create a complaint inside the caller-managed transaction.
 
-    This function is an internal service.
-    The API layer must verify and consume a valid
-    one-time confirmation token before calling it.
+    This function does not commit or rollback the transaction.
+    The API layer is responsible for transaction management.
     """
+
+    # --------------------------------------------------------
+    # Input Validation
+    # --------------------------------------------------------
 
     if not all(
         isinstance(value, str)
@@ -72,20 +75,38 @@ def create_complaint(
             "error": "Complaint description cannot exceed 1000 characters.",
         }
 
-    complaint = {
-        "reference_id": f"COMP-{uuid4().hex[:8].upper()}",
-        "phone_number": phone_number,
-        "category": category,
-        "description": description,
-        "status": "submitted",
-        "created_at": datetime.now(timezone.utc).isoformat(),
-    }
+    # --------------------------------------------------------
+    # Database Persistence
+    # --------------------------------------------------------
 
-    COMPLAINTS.append(complaint)
+    complaint = Complaint(
+        reference_id=f"COMP-{uuid4().hex[:8].upper()}",
+        phone_number=phone_number,
+        category=category,
+        description=description,
+        status="submitted",
+    )
 
-    return {
-        "success": True,
-        "message": "Complaint submitted successfully.",
-        "complaint": complaint,
-        "data_source": "mock_database",
-    }
+    try:
+        db.add(complaint)
+
+        # Flush sends the INSERT to the database without committing.
+        # The caller can commit or rollback the complete transaction.
+        db.flush()
+
+        return {
+            "success": True,
+            "message": "Complaint submitted successfully.",
+            "complaint": complaint.to_dict(),
+            "data_source": "database",
+        }
+
+    except SQLAlchemyError:
+        logger.exception(
+            "Database error occurred while preparing complaint."
+        )
+
+        return {
+            "success": False,
+            "error": "Unable to save complaint. Please try again later.",
+        }
