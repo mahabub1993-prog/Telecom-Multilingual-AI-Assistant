@@ -1,498 +1,447 @@
-# 🌐 Telecom Multilingual AI Customer Support Assistant
+# Telecom Multilingual AI Customer Support Assistant
 
-**An AI-powered multilingual telecom customer support assistant built with FastAPI, Groq API, and OpenAI GPT-OSS 20B.**
+A FastAPI-based multilingual AI customer support assistant for telecom services, powered by Groq-hosted `openai/gpt-oss-20b`, controlled tool calling, and PostgreSQL-backed complaint management.
 
-This project demonstrates how Large Language Models (LLMs), function calling, structured outputs, and secure API workflows can be combined to build an intelligent telecom customer support system.
-
-The assistant supports multilingual conversations and provides simulated telecom services such as account balance inquiries, data usage information, package recommendations, network status checks, and complaint submission workflows.
-
-> **Project Status:** Active Development | Portfolio Project | Zero-Cost-First Approach
+> **Demo Notice:** This project currently uses mock/demo telecom customer, package, network, and usage data. It is not connected to any live telecom operator's internal systems.
 
 ---
 
-## 📌 1. Project Overview
+## 1. Project Overview
 
-The Telecom Multilingual AI Customer Support Assistant is designed to demonstrate a modern AI-powered customer support backend.
+The Telecom Multilingual AI Customer Support Assistant is an AI-powered application designed to demonstrate how Large Language Models (LLMs), function calling, and backend APIs can work together to provide automated telecom customer support.
 
-Customers can interact with the assistant using natural language. The LLM interprets requests, selects authorized tools when necessary, and generates structured responses.
+The application allows users to ask questions about telecom services in multiple languages. The AI assistant can retrieve relevant information through controlled backend tools and guide customers through a secure complaint submission workflow.
 
-The system currently uses mock telecom customer data and simulated services. It is not connected to any real telecom operator.
+The project combines:
 
-### Main Objectives
+- Large Language Models (LLMs)
+- Function Calling / Tool Calling
+- FastAPI backend development
+- PostgreSQL database integration
+- Secure complaint confirmation
+- Multilingual customer interaction
+- Automated testing and API validation
 
-- Build an AI-powered telecom customer support assistant.
-- Implement LLM-based function calling.
-- Support multilingual customer interactions.
-- Provide structured and validated API responses.
-- Implement secure tool execution and input validation.
-- Develop a scalable backend architecture.
-- Demonstrate practical AI Engineering concepts.
+## 2. Key Features
 
----
+- Multilingual AI-powered customer support.
+- Groq API integration with `openai/gpt-oss-20b`.
+- Controlled AI function calling.
+- Customer data lookup using demo records.
+- Internet data usage information.
+- Available telecom package information.
+- Network status information.
+- Complaint confirmation and submission workflow.
+- PostgreSQL-backed complaint storage.
+- Secure, single-use confirmation tokens.
+- Bangladesh mobile number validation and normalization.
+- REST API architecture using FastAPI.
+- Interactive API documentation through Swagger UI.
+- Automated test suite using Pytest.
 
-## ✨ 2. Key Features
+## 3. Supported Languages
 
-| Feature | Description |
+The application is configured for the following language and locale options:
+
+| Language | Locale |
 |---|---|
-| 🤖 AI Assistant | Groq-powered LLM integration |
-| 🌍 Multilingual Support | Supports 8 languages |
-| 🧠 GPT-OSS 20B | Language model integration |
-| 🔧 Function Calling | Controlled external tool execution |
-| 📊 Data Balance | Customer data usage information |
-| 💰 Account Balance | Account balance information |
-| 📦 Package Information | Available telecom packages |
-| 📡 Network Status | Simulated network information |
-| 📝 Complaint Workflow | Confirmation and submission process |
-| 🛡️ Input Validation | Validates API and tool arguments |
-| 🔐 Security | Environment-based secret management |
-| 📋 Structured Responses | Pydantic-based schemas |
-| 🧾 Request Tracking | Unique request IDs |
-| ⚠️ Exception Handling | Centralized error handling |
-| 🧪 Automated Testing | Pytest test suite |
-| 📝 Secure Logging | Sensitive-data redaction |
+| Bengali | `bn-BD` |
+| English (US) | `en-US` |
+| English (UK) | `en-GB` |
+| Hindi | `hi-IN` |
+| Arabic | `ar` |
+| Chinese | `zh-CN` |
+| Japanese | `ja-JP` |
+| Spanish | `es` |
 
----
+**Language QA Note:** Production checks have confirmed successful responses for several explicit language selections, including Bengali, English (US), Hindi, Arabic, Chinese, Japanese, and Spanish. English (UK) has not yet been independently verified in production. English automatic language detection also requires further consistency testing.
 
-## 🌎 3. Supported Languages
+## 4. Technology Stack
 
-The assistant is designed to support the following languages:
-
-| No. | Language | Locale |
-|---:|---|---|
-| 1 | Bangla | `bn-BD` |
-| 2 | English (US) | `en-US` |
-| 3 | English (UK) | `en-GB` |
-| 4 | Hindi | `hi-IN` |
-| 5 | Arabic | `ar` |
-| 6 | Simplified Chinese | `zh-CN` |
-| 7 | Japanese | `ja-JP` |
-| 8 | Spanish | `es` |
-
-The assistant is designed to detect the customer's language and respond accordingly. Language detection and response quality depend on the underlying LLM.
-
----
-
-## 🛠️ 4. Technology Stack
-
-| Technology | Purpose |
+| Component | Technology |
 |---|---|
-| Python 3.12 | Core programming language |
-| FastAPI | Backend API framework |
-| Groq API | LLM inference |
-| OpenAI GPT-OSS 20B | Language model |
-| Pydantic | Data validation and schemas |
-| Uvicorn | ASGI application server |
-| Pytest | Automated testing |
-| Python Logging | Application logging |
-| Git | Version control |
-| GitHub | Source code management |
+| Programming Language | Python 3.12 |
+| Backend Framework | FastAPI |
+| AI Model Provider | Groq |
+| LLM | `openai/gpt-oss-20b` |
+| AI Integration | Groq SDK |
+| Database | PostgreSQL |
+| ORM | SQLAlchemy |
+| Database Migration | Alembic |
+| API Documentation | Swagger UI / OpenAPI |
+| Testing | Pytest |
+| Deployment | Render |
+| Database Hosting | Neon PostgreSQL |
+| Version Control | Git and GitHub |
 
----
+## 5. Project Architecture
 
-## 🏗️ 5. Project Architecture
+The application follows a modular backend architecture to separate API routes, AI services, database models, and business logic.
 
-The application follows a modular architecture separating API endpoints, business tools, services, schemas, and core application components.
+### Main Components
 
-### Directory Structure
+- **API Layer:** Handles incoming HTTP requests and API responses.
+- **AI Service:** Communicates with the Groq-hosted language model.
+- **Tool Registry:** Defines the controlled tools available to the AI assistant.
+- **Complaint Service:** Handles complaint validation and database persistence.
+- **Confirmation Service:** Generates, validates, and consumes secure confirmation tokens.
+- **Database Layer:** Stores complaints and confirmation token records.
+- **Testing Layer:** Verifies API behavior, validation, and security workflows.
+
+### Project Directory Structure
 
 ```text
 Telecom_AI_Assistant/
-│
-├── app/
-│   ├── __init__.py
-│   │
-│   ├── agents/
-│   │   └── __init__.py
-│   │
-│   ├── api/
-│   │   ├── __init__.py
-│   │   ├── chat.py
-│   │   └── complaints.py
-│   │
-│   ├── core/
-│   │   ├── __init__.py
-│   │   ├── config.py
-│   │   ├── logging_config.py
-│   │   ├── exception_handlers.py
-│   │   └── request_middleware.py
-│   │
-│   ├── schemas/
-│   │   ├── __init__.py
-│   │   ├── chat.py
-│   │   └── complaint.py
-│   │
-│   ├── services/
-│   │   ├── llm_service.py
-│   │   ├── safety_service.py
-│   │   └── complaint_confirmation_service.py
-│   │
-│   └── tools/
-│       ├── __init__.py
-│       ├── data_balance.py
-│       ├── account_balance.py
-│       ├── package_service.py
-│       ├── network_service.py
-│       └── complaint_service.py
-│
-├── data/
-│   └── knowledge_base/
-│
-├── logs/
-│
-├── tests/
-│   ├── __init__.py
-│   ├── test_llm_service.py
-│   ├── test_safety.py
-│   ├── test_chat_api.py
-│   ├── test_exception_handlers.py
-│   ├── test_logging_security.py
-│   ├── test_telecom_tools.py
-│   └── test_complaints_api.py
-│
-├── .env
-├── .env.example
-├── .gitignore
-├── README.md
-├── main.py
-└── requirements.txt
+â”‚
+â”œâ”€â”€ app/
+â”‚   â”œâ”€â”€ api/
+â”‚   â”‚   â””â”€â”€ complaints.py
+â”‚   â”‚
+â”‚   â”œâ”€â”€ models/
+â”‚   â”‚   â”œâ”€â”€ __init__.py
+â”‚   â”‚   â”œâ”€â”€ complaint.py
+â”‚   â”‚   â””â”€â”€ confirmation_token.py
+â”‚   â”‚
+â”‚   â”œâ”€â”€ services/
+â”‚   â”‚   â””â”€â”€ complaint_confirmation_service.py
+â”‚   â”‚
+â”‚   â””â”€â”€ tools/
+â”‚       â””â”€â”€ complaint_service.py
+â”‚
+â”œâ”€â”€ alembic/
+â”‚   â”œâ”€â”€ versions/
+â”‚   â””â”€â”€ env.py
+â”‚
+â”œâ”€â”€ tests/
+â”‚   â”œâ”€â”€ conftest.py
+â”‚   â”œâ”€â”€ test_complaints_api.py
+â”‚   â””â”€â”€ test_telecom_tools.py
+â”‚
+â”œâ”€â”€ docs/
+â”‚   â””â”€â”€ PRODUCTION_QA_REPORT.md
+â”‚
+â”œâ”€â”€ main.py
+â”œâ”€â”€ requirements.txt
+â”œâ”€â”€ alembic.ini
+â”œâ”€â”€ .env.example
+â”œâ”€â”€ .gitignore
+â””â”€â”€ README.md
 ```
 
-*Note: `.env`, logs, and the virtual environment are local development resources and are excluded from Git tracking where configured.*
+*Note: This is a simplified overview of the main project components, not an exhaustive list of every file.*
 
-### Architecture Responsibilities
-
-- **API Layer:** Handles incoming customer requests.
-- **Core Layer:** Manages configuration, logging, middleware, and exceptions.
-- **Schemas Layer:** Defines structured request and response models.
-- **Services Layer:** Handles LLM communication, safety checks, and complaint confirmation.
-- **Tools Layer:** Provides controlled telecom service operations.
-- **Tests Layer:** Validates application behavior and security-related checks.
-
----
-
-## ⚙️ 6. Installation and Setup
+## 6. Installation and Setup
 
 ### Prerequisites
 
-- Python 3.12
+- Python 3.12 or compatible version
 - Git
+- PostgreSQL database
+- Groq API key
 - Internet connection
-- Groq API account and API key
 
 ### Step 1: Clone the Repository
 
 ```bash
 git clone https://github.com/mahabub1993-prog/Telecom-Multilingual-AI-Assistant.git
-```
 
-### Step 2: Navigate to the Project
-
-```bash
 cd Telecom-Multilingual-AI-Assistant
 ```
 
-### Step 3: Create a Virtual Environment
+### Step 2: Create a Virtual Environment
 
-```powershell
+```bash
 py -3.12 -m venv venv
 ```
 
-### Step 4: Activate the Virtual Environment
-
-Windows PowerShell:
+Activate the environment on Windows PowerShell:
 
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
 
-### Step 5: Install Dependencies
+### Step 3: Install Dependencies
 
-```powershell
-python -m pip install -r requirements.txt
+```bash
+python -m pip install --upgrade pip
+
+pip install -r requirements.txt
 ```
 
-### Step 6: Configure Environment Variables
+### Step 4: Configure Environment Variables
 
 Create a `.env` file in the project root directory.
 
-Use `.env.example` as the configuration template.
+Example configuration:
 
 ```env
-GROQ_API_KEY=your_groq_api_key_here
-GROQ_MODEL=openai/gpt-oss-20b
+GROQ_API_KEY=your_groq_api_key
+DATABASE_URL=your_postgresql_connection_string
 ```
 
-Get your Groq API key from:
+Use the actual environment variable names required by the application configuration.
 
-https://console.groq.com/
+**Important:** Never commit `.env`, API keys, database passwords, or other credentials to GitHub.
 
-**Security Notice:** Never share your API key or commit your `.env` file to GitHub.
+### Step 5: Run Database Migrations
 
-### Step 7: Run the Application
+```bash
+alembic upgrade head
+```
 
-```powershell
+### Step 6: Start the Application
+
+```bash
 python -m uvicorn main:app --reload
 ```
 
-The application will run locally at:
+The local application should be available at:
 
-`http://127.0.0.1:8000`
+```text
+http://127.0.0.1:8000
+```
 
----
+### Step 7: Open API Documentation
 
-## 🔌 7. API Endpoints
+```text
+http://127.0.0.1:8000/docs
+```
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/` | Welcome endpoint |
-| GET | `/health` | Application health check |
-| GET | `/info` | Application information |
-| POST | `/api/v1/chat/` | Multilingual AI chat |
-| POST | `/api/v1/complaints/confirmation` | Request complaint confirmation |
-| POST | `/api/v1/complaints/submit` | Submit confirmed complaint |
+Use Swagger UI to explore and test the available API endpoints.
 
-### Interactive API Documentation
+## 7. API Endpoints
 
-After starting the application, access the Swagger UI documentation:
+The application provides REST API functionality for health monitoring, application information, AI chat, and complaint management.
 
-`http://127.0.0.1:8000/docs`
-
----
-
-## 🔧 8. AI Function Calling and Tool Execution
-
-The assistant uses an explicit tool registry to control which functions the LLM is allowed to execute.
-
-### Available AI Tools
-
-| Tool | Function |
+| Endpoint | Purpose |
 |---|---|
-| `data_balance` | Retrieves customer data usage information |
-| `account_balance` | Retrieves account balance information |
-| `package_service` | Retrieves available telecom packages |
-| `network_service` | Retrieves simulated network information |
+| `/health` | Application health check |
+| `/info` | Application and environment information |
+| Chat API | Multilingual AI customer interaction |
+| Complaint Confirmation API | Request a confirmation token |
+| Complaint Submission API | Submit a confirmed complaint |
 
-### Tool Execution Workflow
+For the exact route paths, request schemas, and response models, refer to the deployed Swagger documentation:
 
-1. Customer submits a natural language request.
-2. The LLM interprets the request.
-3. The model determines whether an authorized tool is needed.
-4. The application validates the tool name and arguments.
-5. The authorized tool executes.
-6. Tool results are returned to the LLM.
-7. The assistant generates a customer-friendly response.
+**Production API Documentation:**
+https://telecom-multilingual-ai-assistant-1.onrender.com/docs
 
-**Important:** The AI tool registry contains only the four read-only telecom tools. Complaint submission is handled separately through the complaint API workflow.
+## 8. AI Function Calling and Tool Execution
 
----
+The application integrates an LLM with controlled backend tools.
 
-## 📝 9. Complaint Confirmation Workflow
+Instead of allowing the language model to directly access the database, the application uses a predefined tool registry.
 
-Complaint submission follows a separate confirmation and token-validation process.
+The AI assistant can request approved tools, and the backend executes the corresponding operations.
+
+The current AI tool registry contains four read-only tools.
+
+Key principles:
+
+- The model can request only registered tools.
+- Backend code validates and executes tool requests.
+- Database access remains controlled by application services.
+- The model cannot directly create complaints through its read-only tool registry.
+- Complaint submission is handled through dedicated API endpoints.
+
+The application uses:
+
+```python
+parallel_tool_calls=False
+```
+
+This setting is important because the selected GPT-OSS 20B model does not support parallel tool calling in this implementation.
+
+## 9. Complaint Confirmation Workflow
+
+The complaint workflow uses a database-backed confirmation mechanism to help prevent unauthorized or repeated complaint submissions.
 
 ### Workflow
 
-**Step 1 — Request Confirmation**
+1. A customer requests complaint confirmation.
+2. The backend validates the complaint details.
+3. A secure random confirmation token is generated.
+4. Only the SHA-256 hash of the token is stored in PostgreSQL.
+5. The original token is returned to the client.
+6. The token is valid for five minutes.
+7. The customer submits the complaint with the confirmation token.
+8. The backend validates the token and complaint details.
+9. The token is consumed atomically.
+10. The complaint and token consumption are committed within the same database transaction.
 
-`POST /api/v1/complaints/confirmation`
+### Security Characteristics
 
-The application validates the submitted customer details and generates a short-lived confirmation token.
+- Confirmation token expiry: 5 minutes.
+- Tokens are generated using secure random generation.
+- Only token hashes are stored in the database.
+- Confirmation tokens are single-use.
+- Phone number, category, and description must match the confirmed details.
+- Database transactions help maintain consistency.
 
-**Step 2 — Submit Complaint**
+## 10. Security and Validation
 
-`POST /api/v1/complaints/submit`
+The application includes several validation and security measures.
 
-The application validates the token and the associated complaint details before processing the submission.
+### Bangladesh Phone Number Validation
 
-### Security Properties
+The application validates Bangladesh mobile numbers using the supported local format.
 
-- Short-lived confirmation token.
-- Five-minute token expiry.
-- Single-use token validation.
-- Token bound to the submitted complaint details.
-- AI assistant cannot directly submit complaints.
+Examples:
 
-### Current Limitations
+```text
+01710000001
++8801710000001
+8801710000001
+```
 
-The token mechanism currently uses in-memory storage.
+International formats are normalized to the local format before complaint processing.
 
-It does not provide independent customer identity verification. Production implementation requires authenticated customer sessions, persistent storage, and additional authorization controls.
+### Complaint Validation
 
----
+- Phone number format validation.
+- Complaint category validation.
+- Description validation.
+- Maximum complaint description length: 1,000 characters.
+- Confirmation token validation.
+- Token expiry validation.
+- Single-use token enforcement.
+- Database transaction handling.
 
-## 🛡️ 10. Security and Validation
+### Important Security Note
 
-Security-conscious development practices include:
+The current implementation provides application-level validation and confirmation-token protection. It has not undergone a complete independent security audit or penetration test.
 
-- Environment-based API key management.
-- Pydantic request validation.
-- Explicit tool registry and allowlisting.
-- Tool argument validation.
-- Restricted AI tool permissions.
-- Centralized exception handling.
-- Request ID middleware.
-- Sensitive-data redaction in logs.
-- Short-lived, single-use complaint confirmation tokens.
+Production use with real telecom customers would require additional security, privacy, monitoring, and compliance reviews.
 
-### Production Security Considerations
-
-The current implementation is a development and portfolio demonstration.
-
-Before production deployment, additional work is required:
-
-- Customer authentication and authorization.
-- Persistent database-backed token storage.
-- Multi-worker-safe token management.
-- Secure customer data storage.
-- Rate limiting and abuse protection.
-- Monitoring and audit logging.
-- Security and penetration testing.
-- Authorized integration with telecom operator systems.
-
----
-
-## 🧪 11. Automated Testing
+## 11. Automated Testing
 
 The project uses Pytest for automated testing.
 
-### Run All Tests
+Tests cover:
 
-```powershell
-python -m pytest -v
+- Complaint API functionality.
+- Confirmation token generation.
+- Token hash storage.
+- Token expiration.
+- Single-use token enforcement.
+- Phone number validation.
+- International phone number normalization.
+- Complaint detail mismatch protection.
+- Database persistence.
+- Telecom tool functionality.
+
+### Latest Recorded Test Result
+
+```text
+152 passed
+1 warning
 ```
 
-### Latest Recorded Test Results
+The warning was a non-blocking Starlette TestClient / HTTPX deprecation warning.
 
-| Test Metric | Result |
-|---|---:|
-| Total Tests Passed | 143 |
-| Failed Tests | 0 |
-| Status | Passed |
+### Production QA
 
-The latest recorded full test run completed successfully with **143 passed tests and 1 non-fatal warning**.
+Production testing was performed against the deployed application.
 
-### Testing Areas
+The six security regression checks passed:
 
-- LLM service behavior.
-- Safety validation.
-- Chat API.
-- Telecom tool execution.
-- Tool argument validation.
-- Complaint API workflow.
-- Exception handling.
-- Logging security.
+| Test | Expected Result | Actual Result |
+|---|---:|---:|
+| Invalid phone number | HTTP 400 | HTTP 400 |
+| Replayed confirmation token | HTTP 403 | HTTP 403 |
+| Phone number mismatch | HTTP 403 | HTTP 403 |
+| Complaint category mismatch | HTTP 403 | HTTP 403 |
+| Complaint description mismatch | HTTP 403 | HTTP 403 |
+| Expired confirmation token | HTTP 403 | HTTP 403 |
 
----
+Additional production checks confirmed:
 
-## 🚧 12. Development Roadmap
+- International phone number confirmation succeeded.
+- Complaint submission succeeded.
+- International phone number was normalized before storage.
 
-The project is being developed incrementally with a zero-cost-first approach.
+For detailed results, see:
 
-### Planned Enhancements
+[Production QA Report](docs/PRODUCTION_QA_REPORT.md)
 
-- [ ] LangGraph-based agent workflows.
-- [ ] Retrieval-Augmented Generation (RAG).
-- [ ] ChromaDB vector database integration.
-- [ ] Telecom knowledge base and FAQ retrieval.
-- [ ] Streamlit-based user interface.
-- [ ] SQLite/PostgreSQL database integration.
-- [ ] Expanded automated and integration testing.
-- [ ] Docker containerization.
-- [ ] GitHub Actions CI/CD.
-- [ ] Cloud deployment.
-- [ ] Customer authentication and authorization.
-- [ ] Real telecom operator API integration, subject to authorized access.
+**QA Scope:** These results represent the recorded functional and security regression checks, not a complete security audit.
 
----
+## 12. Development Roadmap
 
-## 🎯 13. Learning and Portfolio Objectives
+The following improvements are planned for future development:
 
-This project demonstrates practical AI Engineering and backend development concepts:
+- Improve OpenAPI documentation for HTTP 400 and 403 responses.
+- Improve multilingual response consistency.
+- Add more comprehensive language detection tests.
+- Add CI/CD automation.
+- Add Docker support.
+- Explore LangGraph-based workflow orchestration.
+- Explore Retrieval-Augmented Generation (RAG).
+- Evaluate ChromaDB for knowledge retrieval.
+- Develop a user-friendly frontend.
+- Explore Streamlit-based demonstration interfaces.
+- Integrate authorized real telecom operator APIs, subject to access and approval.
+- Expand monitoring, logging, and production security controls.
 
+## 13. Learning and Portfolio Objectives
+
+This project demonstrates practical skills in:
+
+- Python backend development.
+- FastAPI application architecture.
 - Large Language Model integration.
 - Prompt engineering.
-- Function calling.
-- Structured outputs.
-- Multilingual AI applications.
-- FastAPI development.
-- Modular Python architecture.
-- API validation.
-- Secure tool execution.
+- Function calling and structured tool execution.
+- REST API development.
+- PostgreSQL database integration.
+- SQLAlchemy ORM.
+- Alembic database migrations.
+- Secure token management.
+- Input validation.
 - Automated testing.
-- AI-powered customer support workflows.
+- Cloud deployment.
+- Git and GitHub workflow.
 
----
+The project is intended as a practical portfolio demonstration of AI engineering and backend automation skills.
 
-## ⚠️ 14. Disclaimer
+## 14. Disclaimer
 
-This is an independent educational and portfolio project.
+This is an educational and portfolio demonstration project.
 
-It is not affiliated with, endorsed by, or officially connected to any telecom operator.
+Customer information, data usage, package details, and network status are mock/demo data. The application is not connected to a real telecom operator's internal systems.
 
-All customer records, balances, packages, network information, and service responses are simulated for development and demonstration purposes.
+Do not use this application to process real customer information or operational telecom complaints without appropriate authorization, security controls, privacy safeguards, and production readiness reviews.
 
-No real telecom customer data or operator systems are connected.
-
----
-
-## 👨‍💻 15. Author
+## 15. Author
 
 **Md. Mahabub Hossain**
 
-GitHub Profile:  
+AI Engineering | Python Automation | FastAPI | LLM Integration | Backend Development
+
+GitHub:
 https://github.com/mahabub1993-prog
 
-### Project Repository
+LinkedIn:
+https://www.linkedin.com/in/md-mahabub-hossain-0846ab222/
 
+---
+
+## Support the Project
+
+If you find this project useful for learning or development, please consider giving the repository a star on GitHub.
+
+Repository:
 https://github.com/mahabub1993-prog/Telecom-Multilingual-AI-Assistant
 
 ---
 
-## ⭐ Support the Project
+**Latest Recorded Project Status**
 
-If you find this project interesting, explore the repository, follow its development, and share your feedback.
-
-**Built with Python, FastAPI, Groq, and GPT-OSS 20B.**
-
-
-## Complaint Confirmation & Security Testing
-
-The complaint submission workflow uses a short-lived, single-use confirmation token to help prevent unauthorized changes to complaint details and token replay.
-
-### Workflow
-
-1. **Request Confirmation:** Submit the customer's phone number, complaint category, and description to `POST /api/v1/complaints/confirmation`.
-2. **Receive Token:** The API generates a confirmation token with a 5-minute expiry.
-3. **Submit Complaint:** Send the token and the exact same complaint details to `POST /api/v1/complaints/submit`.
-4. **Verify & Consume:** The server validates the token, expiry, and complaint details. A successfully verified token can only be used once.
-
-### Live API Security Test Results
-
-| Test Case | Expected HTTP Status | Actual HTTP Status | Result |
-|---|---:|---:|---|
-| Valid Token Submission | 200 | 200 | PASS |
-| Token Reuse Prevention | 403 | 403 | PASS |
-| Expired Token Rejection | 403 | 403 | PASS |
-| Description Tampering Prevention | 403 | 403 | PASS |
-| Phone Number Tampering Prevention | 403 | 403 | PASS |
-| Category Tampering Prevention | 403 | 403 | PASS |
-
-**Result: 6/6 live API workflow tests passed.**
-
-### Security Notes & Production Considerations
-
-- Confirmation tokens are generated using secure random values.
-- Only token hashes are stored in the in-memory token store.
-- Tokens expire after 5 minutes.
-- Successfully used tokens cannot be reused.
-- Complaint details must match the details bound to the confirmation token.
-- The AI assistant does not have access to the complaint submission function or confirmation tokens.
-
-**Current limitations:**
-
-- Token storage is in-memory and is cleared when the application restarts.
-- In-memory storage is not shared across multiple application workers.
-- The confirmation endpoint does not independently authenticate customer identity.
-- Production deployment should use authenticated customer sessions, persistent token storage, appropriate rate limiting, and reliable transaction handling.
-
-**Note:** These tests validate the complaint confirmation workflow and its tampering/replay protections. They do not constitute a complete security audit or prove full production security.
+- Latest recorded production commit: `6fef20b`
+- Production deployment: Render
+- Database: Neon PostgreSQL
+- LLM: `openai/gpt-oss-20b`
+- Automated tests: 152 passed, 1 warning
+- Complaint confirmation: PostgreSQL-backed
+- Phone validation: Implemented
+- Production security regression checks: 6 passed
