@@ -21,9 +21,63 @@ from app.tools.complaint_service import create_complaint
 router = APIRouter(prefix="/complaints", tags=["Complaints"])
 
 
+# ------------------------------------------------------------
+# OpenAPI Error Response Documentation
+# ------------------------------------------------------------
+
+BAD_REQUEST_RESPONSE = {
+    "description": "Invalid complaint details or confirmation request.",
+    "content": {
+        "application/json": {
+            "example": {
+                "detail": "Invalid Bangladesh mobile number."
+            }
+        }
+    },
+}
+
+FORBIDDEN_RESPONSE = {
+    "description": (
+        "Confirmation token is invalid, expired, already used, "
+        "or does not match the submitted complaint details."
+    ),
+    "content": {
+        "application/json": {
+            "example": {
+                "detail": "Confirmation token has expired."
+            }
+        }
+    },
+}
+
+INTERNAL_SERVER_ERROR_RESPONSE = {
+    "description": "An internal server or database error occurred.",
+    "content": {
+        "application/json": {
+            "example": {
+                "detail": (
+                    "Unable to process your request. "
+                    "Please try again later."
+                )
+            }
+        }
+    },
+}
+
+
 @router.post(
     "/confirmation",
     response_model=ComplaintConfirmationResponse,
+    responses={
+        400: BAD_REQUEST_RESPONSE,
+        500: INTERNAL_SERVER_ERROR_RESPONSE,
+    },
+    summary="Request complaint confirmation",
+    description=(
+        "Validates complaint details and generates a secure, "
+        "short-lived confirmation token. The token expires "
+        "after five minutes."
+    ),
 )
 def request_complaint_confirmation(
     request: Request,
@@ -68,7 +122,10 @@ def request_complaint_confirmation(
 
         raise HTTPException(
             status_code=500,
-            detail="Unable to issue confirmation token. Please try again later.",
+            detail=(
+                "Unable to issue confirmation token. "
+                "Please try again later."
+            ),
         )
 
     logger.info(
@@ -82,6 +139,17 @@ def request_complaint_confirmation(
 @router.post(
     "/submit",
     response_model=ComplaintSubmissionResponse,
+    responses={
+        403: FORBIDDEN_RESPONSE,
+        500: INTERNAL_SERVER_ERROR_RESPONSE,
+    },
+    summary="Submit confirmed complaint",
+    description=(
+        "Verifies and consumes a single-use confirmation token "
+        "before creating a complaint. Token verification and "
+        "complaint creation are committed in the same database "
+        "transaction."
+    ),
 )
 def submit_confirmed_complaint(
     request: Request,
@@ -99,9 +167,7 @@ def submit_confirmed_complaint(
     )
 
     try:
-        # ----------------------------------------------------
         # Step 1: Verify and atomically consume token
-        # ----------------------------------------------------
 
         verification = consume_confirmation_token(
             token=submission.confirmation_token,
@@ -119,9 +185,7 @@ def submit_confirmed_complaint(
                 detail=verification["error"],
             )
 
-        # ----------------------------------------------------
         # Step 2: Create complaint in the same transaction
-        # ----------------------------------------------------
 
         result = create_complaint(
             phone_number=submission.phone_number,
@@ -143,9 +207,7 @@ def submit_confirmed_complaint(
                 detail=result["error"],
             )
 
-        # ----------------------------------------------------
         # Step 3: Commit both operations together
-        # ----------------------------------------------------
 
         db.commit()
 
@@ -173,5 +235,8 @@ def submit_confirmed_complaint(
 
         raise HTTPException(
             status_code=500,
-            detail="Unable to submit complaint. Please try again later.",
+            detail=(
+                "Unable to submit complaint. "
+                "Please try again later."
+            ),
         )
