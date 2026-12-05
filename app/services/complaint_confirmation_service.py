@@ -1,5 +1,6 @@
 
 import hashlib
+import re
 import secrets
 
 from datetime import datetime, timedelta, timezone
@@ -13,12 +14,37 @@ from app.tools.complaint_service import ALLOWED_CATEGORIES
 
 
 TOKEN_EXPIRY_MINUTES = 5
+MAX_DESCRIPTION_LENGTH = 1000
+
+BANGLADESH_PHONE_PATTERN = re.compile(r"^01[3-9]\d{8}$")
 
 
 def _hash_token(token: str) -> str:
     """Return the SHA-256 hash of a token."""
 
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def _normalize_phone_number(phone_number: str) -> str:
+    """
+    Normalize supported Bangladesh mobile number formats.
+
+    Accepted formats:
+    01XXXXXXXXX
+    8801XXXXXXXXX
+    +8801XXXXXXXXX
+
+    Returns the normalized 11-digit local number.
+    """
+
+    normalized = phone_number.strip().replace(" ", "").replace("-", "")
+
+    if normalized.startswith("+880"):
+        normalized = "0" + normalized[4:]
+    elif normalized.startswith("880"):
+        normalized = "0" + normalized[3:]
+
+    return normalized
 
 
 def _normalize_complaint_details(
@@ -29,7 +55,7 @@ def _normalize_complaint_details(
     """Normalize complaint details before binding them to a token."""
 
     return {
-        "phone_number": phone_number.strip(),
+        "phone_number": _normalize_phone_number(phone_number),
         "category": category.strip().lower(),
         "description": description.strip(),
     }
@@ -63,6 +89,17 @@ def _validate_complaint_details(
             "error": "Phone number is required.",
         }
 
+    if not BANGLADESH_PHONE_PATTERN.fullmatch(
+        details["phone_number"]
+    ):
+        return {
+            "success": False,
+            "error": (
+                "Invalid Bangladesh mobile number. "
+                "Use an 11-digit number starting with 013-019."
+            ),
+        }
+
     if details["category"] not in ALLOWED_CATEGORIES:
         return {
             "success": False,
@@ -78,10 +115,13 @@ def _validate_complaint_details(
             "error": "Complaint description is required.",
         }
 
-    if len(details["description"]) > 1000:
+    if len(details["description"]) > MAX_DESCRIPTION_LENGTH:
         return {
             "success": False,
-            "error": "Complaint description cannot exceed 1000 characters.",
+            "error": (
+                f"Complaint description cannot exceed "
+                f"{MAX_DESCRIPTION_LENGTH} characters."
+            ),
         }
 
     return {
@@ -99,7 +139,7 @@ def issue_confirmation_token(
     """
     Issue a short-lived, single-use confirmation token.
 
-    Only the SHA-256 hash is stored in PostgreSQL.
+    Only the SHA-256 hash is stored in the database.
     The caller controls the database transaction.
     """
 
@@ -178,8 +218,6 @@ def consume_confirmation_token(
     token_hash = _hash_token(token.strip())
     now = datetime.now(timezone.utc)
 
-    # Atomically delete only a valid, unexpired token whose
-    # complaint details match the original confirmation request.
     statement = (
         delete(ConfirmationToken)
         .where(
@@ -199,8 +237,6 @@ def consume_confirmation_token(
             "message": "Confirmation token verified and consumed.",
         }
 
-    # The conditional DELETE did not match.
-    # Read the record to provide a meaningful error message.
     stored = db.execute(
         select(ConfirmationToken).where(
             ConfirmationToken.token_hash == token_hash
@@ -215,7 +251,6 @@ def consume_confirmation_token(
 
     expires_at = stored.expires_at
 
-    # SQLite may return a naive datetime even when timezone=True.
     if expires_at.tzinfo is None:
         expires_at = expires_at.replace(tzinfo=timezone.utc)
 
@@ -231,7 +266,10 @@ def consume_confirmation_token(
     ):
         return {
             "success": False,
-            "error": "Complaint details do not match the confirmation token.",
+            "error": (
+                "Complaint details do not match "
+                "the confirmation token."
+            ),
         }
 
     return {

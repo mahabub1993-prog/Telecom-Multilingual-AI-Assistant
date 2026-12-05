@@ -1,4 +1,5 @@
 
+import re
 from uuid import uuid4
 
 from sqlalchemy.exc import SQLAlchemyError
@@ -17,6 +18,25 @@ ALLOWED_CATEGORIES = {
     "other",
 }
 
+MAX_DESCRIPTION_LENGTH = 1000
+
+BANGLADESH_PHONE_PATTERN = re.compile(r"^01[3-9][0-9]{8}$")
+
+
+def _normalize_phone_number(phone_number: str) -> str:
+    """
+    Normalize Bangladesh phone numbers into 01XXXXXXXXX format.
+    """
+
+    normalized = phone_number.strip().replace(" ", "").replace("-", "")
+
+    if normalized.startswith("+880"):
+        normalized = "0" + normalized[4:]
+    elif normalized.startswith("880"):
+        normalized = "0" + normalized[3:]
+
+    return normalized
+
 
 def create_complaint(
     phone_number: str,
@@ -32,7 +52,7 @@ def create_complaint(
     """
 
     # --------------------------------------------------------
-    # Input Validation
+    # Input Type Validation
     # --------------------------------------------------------
 
     if not all(
@@ -44,15 +64,36 @@ def create_complaint(
             "error": "Complaint details must be valid text values.",
         }
 
-    phone_number = phone_number.strip()
+    # --------------------------------------------------------
+    # Input Normalization
+    # --------------------------------------------------------
+
+    phone_number = _normalize_phone_number(phone_number)
     category = category.strip().lower()
     description = description.strip()
+
+    # --------------------------------------------------------
+    # Phone Number Validation
+    # --------------------------------------------------------
 
     if not phone_number:
         return {
             "success": False,
             "error": "Phone number is required.",
         }
+
+    if not BANGLADESH_PHONE_PATTERN.fullmatch(phone_number):
+        return {
+            "success": False,
+            "error": (
+                "Invalid Bangladesh phone number. "
+                "Please provide a valid 11-digit mobile number."
+            ),
+        }
+
+    # --------------------------------------------------------
+    # Category Validation
+    # --------------------------------------------------------
 
     if category not in ALLOWED_CATEGORIES:
         return {
@@ -63,16 +104,23 @@ def create_complaint(
             ),
         }
 
+    # --------------------------------------------------------
+    # Description Validation
+    # --------------------------------------------------------
+
     if not description:
         return {
             "success": False,
             "error": "Complaint description is required.",
         }
 
-    if len(description) > 1000:
+    if len(description) > MAX_DESCRIPTION_LENGTH:
         return {
             "success": False,
-            "error": "Complaint description cannot exceed 1000 characters.",
+            "error": (
+                "Complaint description cannot exceed "
+                f"{MAX_DESCRIPTION_LENGTH} characters."
+            ),
         }
 
     # --------------------------------------------------------
@@ -91,7 +139,7 @@ def create_complaint(
         db.add(complaint)
 
         # Flush sends the INSERT to the database without committing.
-        # The caller can commit or rollback the complete transaction.
+        # The caller manages the complete transaction.
         db.flush()
 
         return {
