@@ -1,0 +1,33 @@
+
+# Git
+.git
+.gitignore
+
+# Python virtual environments
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+
+# Test cache
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+
+# Backup files
+requirements_backup.txt

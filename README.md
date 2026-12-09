@@ -1,47 +1,56 @@
 # Telecom Multilingual AI Customer Support Assistant
 
-A FastAPI-based multilingual AI customer support assistant for telecom services, powered by Groq-hosted `openai/gpt-oss-20b`, controlled tool calling, and PostgreSQL-backed complaint management.
+An AI-powered multilingual telecom customer support assistant built with **Python, FastAPI, Groq-hosted GPT-OSS 20B, controlled tool calling, Retrieval-Augmented Generation (RAG), ChromaDB, and PostgreSQL**.
 
-> **Demo Notice:** This project currently uses mock/demo telecom customer, package, network, and usage data. It is not connected to any live telecom operator's internal systems.
+The project demonstrates how Large Language Models (LLMs), semantic knowledge retrieval, backend tools, secure APIs, and database-backed workflows can work together to build an intelligent customer support application.
+
+> **Demo Notice:** This project currently uses simulated telecom customer, account, package, network, and usage data. It is not connected to any live telecom operator's internal systems.
 
 ---
 
 ## 1. Project Overview
 
-The Telecom Multilingual AI Customer Support Assistant is an AI-powered application designed to demonstrate how Large Language Models (LLMs), function calling, and backend APIs can work together to provide automated telecom customer support.
+The Telecom Multilingual AI Customer Support Assistant is a modular AI-powered backend application designed to demonstrate practical AI Engineering and backend development.
 
-The application allows users to ask questions about telecom services in multiple languages. The AI assistant can retrieve relevant information through controlled backend tools and guide customers through a secure complaint submission workflow.
+Customers can interact with the assistant using natural language. The application can:
 
-The project combines:
+- Understand multilingual customer questions.
+- Retrieve relevant telecom FAQ information using RAG.
+- Request approved backend tools through controlled function calling.
+- Generate structured AI responses.
+- Guide customers through a secure complaint confirmation workflow.
+- Store complaint records in PostgreSQL.
 
-- Large Language Models (LLMs)
-- Function Calling / Tool Calling
-- FastAPI backend development
-- PostgreSQL database integration
-- Secure complaint confirmation
-- Multilingual customer interaction
-- Automated testing and API validation
+The application separates AI reasoning from backend execution. The language model cannot directly access the database or independently submit complaints.
 
 ## 2. Key Features
 
-- Multilingual AI-powered customer support.
-- Groq API integration with `openai/gpt-oss-20b`.
-- Controlled AI function calling.
-- Customer data lookup using demo records.
-- Internet data usage information.
-- Available telecom package information.
-- Network status information.
-- Complaint confirmation and submission workflow.
-- PostgreSQL-backed complaint storage.
-- Secure, single-use confirmation tokens.
-- Bangladesh mobile number validation and normalization.
-- REST API architecture using FastAPI.
-- Interactive API documentation through Swagger UI.
-- Automated test suite using Pytest.
+| Feature | Description |
+|---|---|
+| Multilingual AI Assistant | Customer interaction in 8 configured languages |
+| LLM Integration | Groq-hosted `openai/gpt-oss-20b` |
+| Function Calling | Controlled backend tool execution |
+| Structured Responses | Validated JSON responses |
+| RAG | Retrieval of relevant telecom knowledge |
+| ChromaDB | Persistent vector database |
+| Semantic Search | Embedding-based FAQ retrieval |
+| Knowledge Base | Telecom FAQ documents in JSON |
+| Customer Data Lookup | Simulated account information |
+| Package Information | Available demo telecom packages |
+| Network Status | Simulated network information |
+| Complaint Workflow | Confirmation and complaint submission APIs |
+| PostgreSQL | Persistent complaint and token storage |
+| Secure Confirmation | Hashed, short-lived, single-use tokens |
+| Phone Validation | Bangladesh mobile number validation and normalization |
+| Security Logging | Sensitive-data redaction |
+| Exception Handling | Centralized safe error responses |
+| Docker | Containerized application deployment |
+| GitHub Actions | Automated test workflow |
+| Automated Testing | Pytest-based test suite |
 
 ## 3. Supported Languages
 
-The application is configured for the following language and locale options:
+The application is configured for the following languages:
 
 | Language | Locale |
 |---|---|
@@ -50,11 +59,11 @@ The application is configured for the following language and locale options:
 | English (UK) | `en-GB` |
 | Hindi | `hi-IN` |
 | Arabic | `ar` |
-| Chinese | `zh-CN` |
+| Simplified Chinese | `zh-CN` |
 | Japanese | `ja-JP` |
 | Spanish | `es` |
 
-**Language QA Note:** Production checks have confirmed successful responses for several explicit language selections, including Bengali, English (US), Hindi, Arabic, Chinese, Japanese, and Spanish. English (UK) has not yet been independently verified in production. English automatic language detection also requires further consistency testing.
+Language detection and response quality depend on the underlying language model. Production language quality should be evaluated independently for each supported locale.
 
 ## 4. Technology Stack
 
@@ -62,187 +71,168 @@ The application is configured for the following language and locale options:
 |---|---|
 | Programming Language | Python 3.12 |
 | Backend Framework | FastAPI |
-| AI Model Provider | Groq |
-| LLM | `openai/gpt-oss-20b` |
-| AI Integration | Groq SDK |
+| AI Provider | Groq |
+| Language Model | `openai/gpt-oss-20b` |
+| AI SDK | Groq Python SDK |
+| RAG | Retrieval-Augmented Generation |
+| Vector Database | ChromaDB 1.5.9 |
+| Embedding Model | `all-MiniLM-L6-v2` |
 | Database | PostgreSQL |
 | ORM | SQLAlchemy |
 | Database Migration | Alembic |
-| API Documentation | Swagger UI / OpenAPI |
+| API Documentation | OpenAPI / Swagger UI |
 | Testing | Pytest |
+| Containerization | Docker |
+| CI | GitHub Actions |
 | Deployment | Render |
 | Database Hosting | Neon PostgreSQL |
 | Version Control | Git and GitHub |
 
-## 5. Project Architecture
+## 5. System Architecture
 
-The application follows a modular backend architecture to separate API routes, AI services, database models, and business logic.
+The application follows a modular architecture that separates API endpoints, AI services, retrieval, tool execution, security, and database operations.
 
 ### Main Components
 
-- **API Layer:** Handles incoming HTTP requests and API responses.
-- **AI Service:** Communicates with the Groq-hosted language model.
-- **Tool Registry:** Defines the controlled tools available to the AI assistant.
-- **Complaint Service:** Handles complaint validation and database persistence.
-- **Confirmation Service:** Generates, validates, and consumes secure confirmation tokens.
-- **Database Layer:** Stores complaints and confirmation token records.
-- **Testing Layer:** Verifies API behavior, validation, and security workflows.
+**API Layer**
+- Receives customer requests.
+- Validates incoming data.
+- Returns structured API responses.
 
-### Project Directory Structure
+**LLM Service**
+- Communicates with the Groq-hosted GPT-OSS model.
+- Handles tool calling.
+- Generates structured JSON responses.
+- Enforces bounded tool execution.
 
-```text
-Telecom_AI_Assistant/
-â”‚
-â”œâ”€â”€ app/
-â”‚   â”œâ”€â”€ api/
-â”‚   â”‚   â””â”€â”€ complaints.py
-â”‚   â”‚
-â”‚   â”œâ”€â”€ models/
-â”‚   â”‚   â”œâ”€â”€ __init__.py
-â”‚   â”‚   â”œâ”€â”€ complaint.py
-â”‚   â”‚   â””â”€â”€ confirmation_token.py
-â”‚   â”‚
-â”‚   â”œâ”€â”€ services/
-â”‚   â”‚   â””â”€â”€ complaint_confirmation_service.py
-â”‚   â”‚
-â”‚   â””â”€â”€ tools/
-â”‚       â””â”€â”€ complaint_service.py
-â”‚
-â”œâ”€â”€ alembic/
-â”‚   â”œâ”€â”€ versions/
-â”‚   â””â”€â”€ env.py
-â”‚
-â”œâ”€â”€ tests/
-â”‚   â”œâ”€â”€ conftest.py
-â”‚   â”œâ”€â”€ test_complaints_api.py
-â”‚   â””â”€â”€ test_telecom_tools.py
-â”‚
-â”œâ”€â”€ docs/
-â”‚   â””â”€â”€ PRODUCTION_QA_REPORT.md
-â”‚
-â”œâ”€â”€ main.py
-â”œâ”€â”€ requirements.txt
-â”œâ”€â”€ alembic.ini
-â”œâ”€â”€ .env.example
-â”œâ”€â”€ .gitignore
-â””â”€â”€ README.md
-```
+**Knowledge Retrieval Service**
+- Retrieves relevant FAQ documents from ChromaDB.
+- Applies Top-K retrieval.
+- Filters results using a relevance-distance threshold.
+- Formats retrieved knowledge for the LLM.
 
-*Note: This is a simplified overview of the main project components, not an exhaustive list of every file.*
+**Tool Registry**
+- Defines four approved read-only telecom tools.
+- Validates tool names and arguments.
+- Executes authorized backend operations.
 
-## 6. Installation and Setup
+**Complaint Services**
+- Validate complaint details.
+- Generate and verify confirmation tokens.
+- Persist complaints through PostgreSQL.
 
-### Prerequisites
+**Security and Logging**
+- Centralized exception handling.
+- Request ID tracking.
+- Sensitive-data redaction.
+- Safe client-facing error responses.
 
-- Python 3.12 or compatible version
-- Git
-- PostgreSQL database
-- Groq API key
-- Internet connection
+## 6. Retrieval-Augmented Generation (RAG)
 
-### Step 1: Clone the Repository
+The application integrates RAG to provide the language model with relevant telecom knowledge retrieved from a local knowledge base.
 
-```bash
-git clone https://github.com/mahabub1993-prog/Telecom-Multilingual-AI-Assistant.git
+Instead of relying entirely on the model's internal knowledge, the application retrieves relevant FAQ documents and supplies them as contextual information.
 
-cd Telecom-Multilingual-AI-Assistant
-```
+### RAG Workflow
 
-### Step 2: Create a Virtual Environment
+1. Customer submits a question.
+2. The application sends the question to the knowledge retrieval service.
+3. ChromaDB performs semantic similarity search.
+4. Relevant FAQ documents are retrieved.
+5. The retrieval service filters results using a distance threshold.
+6. Retrieved information is formatted as knowledge context.
+7. The context is passed to the LLM.
+8. The LLM generates a customer-friendly response.
 
-```bash
-py -3.12 -m venv venv
-```
+### RAG Configuration
 
-Activate the environment on Windows PowerShell:
+| Setting | Value |
+|---|---|
+| Vector Database | ChromaDB |
+| Collection | `telecom_knowledge` |
+| Embedding Function | DefaultEmbeddingFunction |
+| Embedding Model | `all-MiniLM-L6-v2` |
+| Embedding Dimension | 384 |
+| Default Top-K | 3 |
+| Maximum Distance | 0.65 |
+| Storage | Persistent local ChromaDB |
+
+The retrieval service uses a configurable relevance threshold to reduce the use of unrelated FAQ documents.
+
+When no relevant knowledge is available, the application can continue without retrieved FAQ context. The LLM instructions require the assistant to avoid presenting unsupported telecom information as verified fact.
+
+### Knowledge Base
+
+The initial demonstration knowledge base is stored at:
+
+`data/knowledge_base/telecom_faq.json`
+
+It contains sample telecom FAQ records covering topics such as:
+
+- Slow internet connection.
+- Mobile data connectivity.
+- Network signal problems.
+- SIM card issues.
+- SIM registration.
+- Data balance.
+- Package expiry.
+- APN configuration.
+- Customer support guidance.
+
+The knowledge base is demonstration content, not an official operator knowledge repository.
+
+### Knowledge Ingestion
+
+To populate the ChromaDB collection:
 
 ```powershell
-.\venv\Scripts\Activate.ps1
+python scripts/ingest_knowledge.py
 ```
 
-### Step 3: Install Dependencies
+### Semantic Search
 
-```bash
-python -m pip install --upgrade pip
+Example:
 
-pip install -r requirements.txt
+```powershell
+python scripts/search_knowledge.py --question "Why is my mobile internet slow?" --top-k 3
 ```
 
-### Step 4: Configure Environment Variables
+The embedding model may be downloaded automatically when it is first initialized, so internet access is required during initial setup.
 
-Create a `.env` file in the project root directory.
+## 7. AI Function Calling and Tool Execution
 
-Example configuration:
+The application uses controlled function calling to allow the LLM to request approved telecom operations.
 
-```env
-GROQ_API_KEY=your_groq_api_key
-DATABASE_URL=your_postgresql_connection_string
-```
+The model does not directly execute Python functions or access the database. The backend validates and executes tool requests.
 
-Use the actual environment variable names required by the application configuration.
+### Available AI Tools
 
-**Important:** Never commit `.env`, API keys, database passwords, or other credentials to GitHub.
+The tool registry contains exactly four read-only tools:
 
-### Step 5: Run Database Migrations
-
-```bash
-alembic upgrade head
-```
-
-### Step 6: Start the Application
-
-```bash
-python -m uvicorn main:app --reload
-```
-
-The local application should be available at:
-
-```text
-http://127.0.0.1:8000
-```
-
-### Step 7: Open API Documentation
-
-```text
-http://127.0.0.1:8000/docs
-```
-
-Use Swagger UI to explore and test the available API endpoints.
-
-## 7. API Endpoints
-
-The application provides REST API functionality for health monitoring, application information, AI chat, and complaint management.
-
-| Endpoint | Purpose |
+| Tool | Purpose |
 |---|---|
-| `/health` | Application health check |
-| `/info` | Application and environment information |
-| Chat API | Multilingual AI customer interaction |
-| Complaint Confirmation API | Request a confirmation token |
-| Complaint Submission API | Submit a confirmed complaint |
+| `data_balance` | Retrieves customer data usage |
+| `account_balance` | Retrieves account balance |
+| `package_service` | Retrieves available telecom packages |
+| `network_service` | Retrieves simulated network information |
 
-For the exact route paths, request schemas, and response models, refer to the deployed Swagger documentation:
+### Tool Execution Workflow
 
-**Production API Documentation:**
-https://telecom-multilingual-ai-assistant-1.onrender.com/docs
+1. Customer sends a natural-language question.
+2. The LLM determines whether a tool is required.
+3. The model requests an approved tool.
+4. The backend validates the tool name and arguments.
+5. The application executes the authorized operation.
+6. The tool result is returned to the LLM.
+7. The assistant generates the final response.
 
-## 8. AI Function Calling and Tool Execution
+### Tool Execution Controls
 
-The application integrates an LLM with controlled backend tools.
-
-Instead of allowing the language model to directly access the database, the application uses a predefined tool registry.
-
-The AI assistant can request approved tools, and the backend executes the corresponding operations.
-
-The current AI tool registry contains four read-only tools.
-
-Key principles:
-
-- The model can request only registered tools.
-- Backend code validates and executes tool requests.
-- Database access remains controlled by application services.
-- The model cannot directly create complaints through its read-only tool registry.
-- Complaint submission is handled through dedicated API endpoints.
+- Only registered tools can be executed.
+- Tool arguments are validated.
+- Tool execution is controlled by backend code.
+- Tool execution rounds and call counts are bounded.
+- Complaint submission is not exposed through the AI tool registry.
 
 The application uses:
 
@@ -250,43 +240,48 @@ The application uses:
 parallel_tool_calls=False
 ```
 
-This setting is important because the selected GPT-OSS 20B model does not support parallel tool calling in this implementation.
+This configuration keeps tool execution sequential for the selected GPT-OSS 20B integration.
 
-## 9. Complaint Confirmation Workflow
+The application separates tool-enabled completion requests from JSON-only final response generation to avoid incompatible tool-calling and JSON response-format combinations.
 
-The complaint workflow uses a database-backed confirmation mechanism to help prevent unauthorized or repeated complaint submissions.
+## 8. Complaint Confirmation and PostgreSQL
 
-### Workflow
+The complaint workflow uses PostgreSQL-backed confirmation tokens to help prevent unauthorized changes and repeated submissions.
 
-1. A customer requests complaint confirmation.
+### Complaint Workflow
+
+1. Customer requests complaint confirmation.
 2. The backend validates the complaint details.
 3. A secure random confirmation token is generated.
-4. Only the SHA-256 hash of the token is stored in PostgreSQL.
+4. The SHA-256 hash of the token is stored in PostgreSQL.
 5. The original token is returned to the client.
-6. The token is valid for five minutes.
-7. The customer submits the complaint with the confirmation token.
-8. The backend validates the token and complaint details.
+6. The token remains valid for five minutes.
+7. Customer submits the complaint with the token.
+8. The backend validates the token and associated complaint details.
 9. The token is consumed atomically.
-10. The complaint and token consumption are committed within the same database transaction.
+10. Complaint creation and token consumption are committed within the same database transaction.
 
 ### Security Characteristics
 
-- Confirmation token expiry: 5 minutes.
-- Tokens are generated using secure random generation.
-- Only token hashes are stored in the database.
-- Confirmation tokens are single-use.
-- Phone number, category, and description must match the confirmed details.
-- Database transactions help maintain consistency.
+- Cryptographically secure random token generation.
+- SHA-256 hashed token storage.
+- Five-minute expiration.
+- Single-use token enforcement.
+- Complaint-detail matching.
+- Atomic token consumption.
+- PostgreSQL-backed persistence.
 
-## 10. Security and Validation
+The AI tool registry cannot independently create complaints. Complaint submission is handled through dedicated API endpoints.
 
-The application includes several validation and security measures.
+## 9. Security and Validation
 
-### Bangladesh Phone Number Validation
+The application incorporates several security-conscious development practices.
 
-The application validates Bangladesh mobile numbers using the supported local format.
+### Phone Number Validation
 
-Examples:
+Bangladesh mobile numbers are validated and normalized.
+
+Supported examples:
 
 ```text
 01710000001
@@ -294,135 +289,449 @@ Examples:
 8801710000001
 ```
 
-International formats are normalized to the local format before complaint processing.
-
 ### Complaint Validation
 
-- Phone number format validation.
+- Bangladesh mobile number validation.
 - Complaint category validation.
-- Description validation.
-- Maximum complaint description length: 1,000 characters.
+- Empty description rejection.
+- Maximum description length of 1,000 characters.
 - Confirmation token validation.
-- Token expiry validation.
+- Token expiry verification.
+- Complaint-detail mismatch protection.
 - Single-use token enforcement.
-- Database transaction handling.
 
-### Important Security Note
+### Logging Security
 
-The current implementation provides application-level validation and confirmation-token protection. It has not undergone a complete independent security audit or penetration test.
+The logging system includes redaction of sensitive information, including:
 
-Production use with real telecom customers would require additional security, privacy, monitoring, and compliance reviews.
+- Passwords.
+- OTP values.
+- API keys.
+- Email addresses.
+- Phone numbers.
 
-## 11. Automated Testing
+### Exception Handling
+
+Centralized exception handlers provide safe responses for:
+
+- Request validation errors.
+- HTTP errors.
+- Unexpected application errors.
+
+Internal exception details are logged on the server and are not returned to clients.
+
+### Production Security Limitations
+
+The project has undergone functional and security regression testing, but it has not undergone a complete independent security audit or penetration test.
+
+Real telecom production use would require additional authentication, authorization, privacy controls, rate limiting, monitoring, compliance review, and authorized operator integration.
+
+## 10. API Endpoints
+
+The application exposes REST APIs for health monitoring, application information, AI chat, and complaint management.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | Welcome endpoint |
+| GET | `/health` | Health check |
+| GET | `/info` | Application information |
+| POST | `/api/v1/chat/` | Multilingual AI chat |
+| POST | `/api/v1/complaints/confirmation` | Request complaint confirmation |
+| POST | `/api/v1/complaints/submit` | Submit confirmed complaint |
+
+### Interactive API Documentation
+
+After starting the application:
+
+`http://127.0.0.1:8000/docs`
+
+Production API documentation:
+
+https://telecom-multilingual-ai-assistant-1.onrender.com/docs
+
+The deployed documentation reflects the currently deployed version, which may differ from newer local, uncommitted development changes.
+
+## 11. Installation and Local Setup
+
+### Prerequisites
+
+- Python 3.12
+- Git
+- PostgreSQL database
+- Groq API key
+- Internet connection
+
+### Step 1: Clone the Repository
+
+```powershell
+git clone https://github.com/mahabub1993-prog/Telecom-Multilingual-AI-Assistant.git
+```
+
+### Step 2: Navigate to the Project
+
+```powershell
+cd Telecom-Multilingual-AI-Assistant
+```
+
+### Step 3: Create a Virtual Environment
+
+```powershell
+py -3.12 -m venv venv
+```
+
+### Step 4: Activate the Environment
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+### Step 5: Install Dependencies
+
+```powershell
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### Step 6: Configure Environment Variables
+
+Create a `.env` file in the project root.
+
+Use `.env.example` as the configuration reference.
+
+Example:
+
+```env
+GROQ_API_KEY=your_groq_api_key
+DATABASE_URL=your_postgresql_connection_string
+```
+
+Use the exact environment variable names required by the application configuration.
+
+Never commit `.env`, API keys, database passwords, or other credentials to GitHub.
+
+### Step 7: Run Database Migrations
+
+```powershell
+alembic upgrade head
+```
+
+### Step 8: Ingest the Knowledge Base
+
+```powershell
+python scripts/ingest_knowledge.py
+```
+
+### Step 9: Start the Application
+
+```powershell
+python -m uvicorn main:app --reload
+```
+
+The local application should be available at:
+
+`http://127.0.0.1:8000`
+
+## 12. Docker Support
+
+The project includes Docker configuration for containerized application execution.
+
+### Prerequisites
+
+- Docker Desktop
+- Docker Compose
+- Configured `.env` file
+
+The Docker configuration expects the database connection to be provided through the environment configuration. The Compose file does not create a PostgreSQL database service.
+
+### Build and Start
+
+From the project root:
+
+```powershell
+docker compose up --build -d
+```
+
+### Check Container Status
+
+```powershell
+docker compose ps
+```
+
+### View Application Logs
+
+```powershell
+docker compose logs -f api
+```
+
+### Run Database Migrations
+
+```powershell
+docker compose exec api alembic upgrade head
+```
+
+### Ingest Knowledge Base
+
+```powershell
+docker compose exec api python scripts/ingest_knowledge.py
+```
+
+### Check Health
+
+Open:
+
+`http://127.0.0.1:8000/health`
+
+### Stop the Application
+
+```powershell
+docker compose down
+```
+
+The ChromaDB persistent storage is mounted under `data/chroma_db`, allowing the vector database to persist across container restarts.
+
+Do not share Docker configuration output that may expose environment variables or credentials.
+
+## 13. Automated Testing
 
 The project uses Pytest for automated testing.
 
-Tests cover:
+### Run All Tests
 
-- Complaint API functionality.
-- Confirmation token generation.
-- Token hash storage.
-- Token expiration.
-- Single-use token enforcement.
-- Phone number validation.
-- International phone number normalization.
-- Complaint detail mismatch protection.
-- Database persistence.
-- Telecom tool functionality.
-
-### Latest Recorded Test Result
-
-```text
-152 passed
-1 warning
+```powershell
+pytest -v
 ```
 
-The warning was a non-blocking Starlette TestClient / HTTPX deprecation warning.
+### Latest Local Test Result
 
-### Production QA
+The latest recorded local full test suite completed successfully:
 
-Production testing was performed against the deployed application.
+| Metric | Result |
+|---|---:|
+| Total Tests | 165 |
+| Passed | 165 |
+| Failed | 0 |
+| Warnings | 1 |
+| Runtime | 5.20 seconds |
 
-The six security regression checks passed:
+The warning was an OpenTelemetry deprecation warning originating from a dependency. It did not cause any test failures.
 
-| Test | Expected Result | Actual Result |
-|---|---:|---:|
-| Invalid phone number | HTTP 400 | HTTP 400 |
-| Replayed confirmation token | HTTP 403 | HTTP 403 |
-| Phone number mismatch | HTTP 403 | HTTP 403 |
-| Complaint category mismatch | HTTP 403 | HTTP 403 |
-| Complaint description mismatch | HTTP 403 | HTTP 403 |
-| Expired confirmation token | HTTP 403 | HTTP 403 |
+### Testing Coverage
 
-Additional production checks confirmed:
+Tests cover:
 
-- International phone number confirmation succeeded.
-- Complaint submission succeeded.
-- International phone number was normalized before storage.
+- Chat API behavior.
+- LLM response validation.
+- Function calling and tool execution.
+- RAG knowledge retrieval.
+- Empty and irrelevant retrieval results.
+- Complaint confirmation and submission.
+- Confirmation token hashing.
+- Token expiry and replay prevention.
+- Bangladesh phone number validation.
+- Telecom tool argument validation.
+- Safety response validation.
+- Multilingual fallback responses.
+- Logging security and sensitive-data redaction.
+- Centralized exception handling.
 
-For detailed results, see:
+**Testing Scope:** The 165 passing tests represent the latest recorded local test run. They do not imply that every production deployment behavior has been independently verified.
 
-[Production QA Report](docs/PRODUCTION_QA_REPORT.md)
+## 14. GitHub Actions CI
 
-**QA Scope:** These results represent the recorded functional and security regression checks, not a complete security audit.
+The repository includes a GitHub Actions workflow for automated testing.
 
-## 12. Development Roadmap
+The workflow is configured to run tests on:
 
-The following improvements are planned for future development:
+- Pushes to the `main` branch.
+- Pull requests targeting `main`.
+- Manual workflow dispatch.
 
-- Improve OpenAPI documentation for HTTP 400 and 403 responses.
-- Improve multilingual response consistency.
-- Add more comprehensive language detection tests.
-- Add CI/CD automation.
-- Add Docker support.
-- Explore LangGraph-based workflow orchestration.
-- Explore Retrieval-Augmented Generation (RAG).
-- Evaluate ChromaDB for knowledge retrieval.
-- Develop a user-friendly frontend.
-- Explore Streamlit-based demonstration interfaces.
-- Integrate authorized real telecom operator APIs, subject to access and approval.
-- Expand monitoring, logging, and production security controls.
+The CI workflow uses Python 3.12 and runs the automated test suite.
 
-## 13. Learning and Portfolio Objectives
+**Important:** CI is configured for automated testing. It should not be described as a completed continuous deployment pipeline. Render deployment is a separate deployment process.
 
-This project demonstrates practical skills in:
+## 15. Deployment and Production Status
+
+The project has an existing Render deployment and Neon PostgreSQL database configuration.
+
+**Production API:**
+
+https://telecom-multilingual-ai-assistant-1.onrender.com
+
+**API Documentation:**
+
+https://telecom-multilingual-ai-assistant-1.onrender.com/docs
+
+The deployed service has previously passed health checks, database connection checks, and selected production API checks.
+
+However, the latest RAG and Groq JSON/tool-calling integration changes are currently local development changes and have not yet been committed, pushed, or deployed.
+
+Therefore, the production deployment should not be assumed to contain every feature described in the latest local development architecture.
+
+## 16. Project Directory Structure
+
+The following is a simplified overview of the main project components:
+
+```text
+Telecom_AI_Assistant/
+│
+├── app/
+│   ├── api/
+│   │   ├── chat.py
+│   │   └── complaints.py
+│   │
+│   ├── core/
+│   │   ├── config.py
+│   │   ├── logging_config.py
+│   │   ├── exception_handlers.py
+│   │   └── request_middleware.py
+│   │
+│   ├── models/
+│   │   ├── complaint.py
+│   │   └── confirmation_token.py
+│   │
+│   ├── schemas/
+│   │
+│   ├── services/
+│   │   ├── llm_service.py
+│   │   ├── safety_service.py
+│   │   ├── complaint_confirmation_service.py
+│   │   └── knowledge_retrieval_service.py
+│   │
+│   └── tools/
+│       ├── data_balance.py
+│       ├── account_balance.py
+│       ├── package_service.py
+│       ├── network_service.py
+│       └── complaint_service.py
+│
+├── data/
+│   └── knowledge_base/
+│       └── telecom_faq.json
+│
+├── scripts/
+│   ├── ingest_knowledge.py
+│   └── search_knowledge.py
+│
+├── tests/
+│   ├── test_chat_api.py
+│   ├── test_complaints_api.py
+│   ├── test_exception_handlers.py
+│   ├── test_knowledge_retrieval_service.py
+│   ├── test_llm_service.py
+│   ├── test_logging_security.py
+│   ├── test_safety.py
+│   └── test_telecom_tools.py
+│
+├── alembic/
+│   └── versions/
+│
+├── docs/
+│   └── PRODUCTION_QA_REPORT.md
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
+├── Dockerfile
+├── docker-compose.yml
+├── .dockerignore
+├── .gitignore
+├── .env.example
+├── alembic.ini
+├── main.py
+├── requirements.txt
+└── README.md
+```
+
+Local-only resources such as `.env`, virtual environments, generated ChromaDB storage, and local database files should not be committed to Git.
+
+## 17. Development Roadmap
+
+### Completed or Implemented
+
+- [x] FastAPI backend architecture.
+- [x] Groq-hosted GPT-OSS 20B integration.
+- [x] Controlled function calling.
+- [x] Structured JSON response handling.
+- [x] Multilingual customer interaction.
+- [x] Four read-only telecom tools.
+- [x] PostgreSQL complaint storage.
+- [x] Secure database-backed confirmation tokens.
+- [x] Bangladesh phone number validation.
+- [x] Centralized exception handling.
+- [x] Sensitive-data redaction in logs.
+- [x] RAG integration with ChromaDB.
+- [x] Telecom FAQ knowledge base.
+- [x] Knowledge ingestion and semantic search scripts.
+- [x] Docker configuration.
+- [x] GitHub Actions CI workflow.
+- [x] Automated test suite.
+
+### Future Improvements
+
+- [ ] Improve multilingual response consistency.
+- [ ] Expand the telecom knowledge base.
+- [ ] Evaluate retrieval quality with a larger benchmark.
+- [ ] Add RAG-specific edge-case and integration tests.
+- [ ] Introduce a user-friendly frontend.
+- [ ] Explore LangGraph-based orchestration.
+- [ ] Improve monitoring and observability.
+- [ ] Add customer authentication and authorization.
+- [ ] Introduce rate limiting and abuse protection.
+- [ ] Perform independent security and penetration testing.
+- [ ] Integrate authorized real telecom operator APIs, subject to access and approval.
+
+## 18. Learning and Portfolio Objectives
+
+This project demonstrates practical experience with:
 
 - Python backend development.
 - FastAPI application architecture.
 - Large Language Model integration.
 - Prompt engineering.
-- Function calling and structured tool execution.
-- REST API development.
+- Function calling and tool execution.
+- Structured outputs.
+- Retrieval-Augmented Generation.
+- Vector databases and semantic search.
+- Embedding models.
 - PostgreSQL database integration.
-- SQLAlchemy ORM.
-- Alembic database migrations.
+- SQLAlchemy and Alembic.
 - Secure token management.
-- Input validation.
+- API validation and exception handling.
+- Docker containerization.
+- GitHub Actions CI.
 - Automated testing.
 - Cloud deployment.
-- Git and GitHub workflow.
 
-The project is intended as a practical portfolio demonstration of AI engineering and backend automation skills.
+The project is intended as a practical portfolio demonstration of AI Engineering, Python automation, and backend development skills.
 
-## 14. Disclaimer
+## 19. Disclaimer
 
-This is an educational and portfolio demonstration project.
+This is an independent educational and portfolio demonstration project.
 
-Customer information, data usage, package details, and network status are mock/demo data. The application is not connected to a real telecom operator's internal systems.
+It is not affiliated with, endorsed by, or officially connected to any telecom operator.
 
-Do not use this application to process real customer information or operational telecom complaints without appropriate authorization, security controls, privacy safeguards, and production readiness reviews.
+Customer records, account balances, packages, network information, and service responses are simulated for development and demonstration purposes.
 
-## 15. Author
+The application is not connected to any real telecom operator's internal systems.
+
+Do not use the demonstration application to process real telecom customer information or operational complaints without appropriate authorization, authentication, privacy safeguards, security controls, and production readiness reviews.
+
+## 20. Author
 
 **Md. Mahabub Hossain**
 
-AI Engineering | Python Automation | FastAPI | LLM Integration | Backend Development
+AI Engineering | Python Automation | FastAPI | LLM Integration | RAG | Backend Development
 
-GitHub:
+**GitHub Profile:**
 https://github.com/mahabub1993-prog
 
-LinkedIn:
+**LinkedIn:**
 https://www.linkedin.com/in/md-mahabub-hossain-0846ab222/
+
+**Project Repository:**
+https://github.com/mahabub1993-prog/Telecom-Multilingual-AI-Assistant
 
 ---
 
@@ -430,18 +739,4 @@ https://www.linkedin.com/in/md-mahabub-hossain-0846ab222/
 
 If you find this project useful for learning or development, please consider giving the repository a star on GitHub.
 
-Repository:
-https://github.com/mahabub1993-prog/Telecom-Multilingual-AI-Assistant
-
----
-
-**Latest Recorded Project Status**
-
-- Latest recorded production commit: `6fef20b`
-- Production deployment: Render
-- Database: Neon PostgreSQL
-- LLM: `openai/gpt-oss-20b`
-- Automated tests: 152 passed, 1 warning
-- Complaint confirmation: PostgreSQL-backed
-- Phone validation: Implemented
-- Production security regression checks: 6 passed
+**Built with Python, FastAPI, Groq, GPT-OSS 20B, ChromaDB, and PostgreSQL.**

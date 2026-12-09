@@ -4,6 +4,9 @@ from groq import APIConnectionError, APIStatusError, APITimeoutError
 
 from app.core.logging_config import logger
 from app.schemas.chat import ChatRequest, ChatResponse
+from app.services.knowledge_retrieval_service import (
+    knowledge_retrieval_service,
+)
 from app.services.llm_service import llm_service
 from app.services.safety_service import safety_service
 
@@ -63,9 +66,41 @@ def chat_with_ai(
     )
 
     try:
+        # Step 1: Retrieve relevant telecom FAQ documents.
+        knowledge_results = knowledge_retrieval_service.retrieve(
+            chat_request.message
+        )
+
+        # Step 2: Format retrieved documents for the LLM.
+        knowledge_context = (
+            knowledge_retrieval_service.format_context(
+                knowledge_results
+            )
+        )
+
+        retrieved_faqs = [
+            {
+                "faq_id": item.get("id"),
+                "category": item.get("category"),
+                "distance": item.get("distance"),
+            }
+            for item in knowledge_results
+        ]
+
+        logger.info(
+            "Knowledge retrieval completed.",
+            extra={
+                "request_id": request_id,
+                "knowledge_results_count": len(knowledge_results),
+                "retrieved_faqs": retrieved_faqs,
+            },
+        )
+
+        # Step 3: Generate an AI response using RAG and existing tools.
         result = llm_service.generate_response(
             question=chat_request.message,
             preferred_language=chat_request.preferred_language,
+            knowledge_context=knowledge_context,
         )
 
     except ValueError as exc:
@@ -140,6 +175,7 @@ def chat_with_ai(
     else:
         response_language = chat_request.preferred_language
 
+    # Step 4: Validate the generated answer using the safety service.
     safety_result = safety_service.validate_response(
         result["answer"],
         language=response_language,

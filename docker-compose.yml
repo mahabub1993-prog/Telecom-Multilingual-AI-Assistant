@@ -8,4 +8,6 @@
       - .env
     environment:
       PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./data/chroma_db:/app/data/chroma_db
     restart: unless-stopped

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "faq_001",
+    "category": "internet",
+    "question": "Why is my mobile internet slow?",
+    "answer": "Slow mobile internet can happen because of weak network coverage, network congestion, incorrect APN settings, exhausted data allowance, or device issues. Try enabling and disabling airplane mode, restarting the phone, checking data balance, and verifying APN settings.",
+    "source": "Demo Telecom Support FAQ"
+  },
+  {
+    "id": "faq_002",
+    "category": "internet",
+    "question": "How can I troubleshoot a mobile data connection problem?",
+    "answer": "Check that mobile data is enabled, airplane mode is disabled, the SIM is active, and the device has network coverage. Restart the phone and verify APN settings. If the issue continues, contact customer support.",
+    "source": "Demo Telecom Support FAQ"
+  },
+  {
+    "id": "faq_003",
+    "category": "network",
+    "question": "Why does my phone show no network signal?",
+    "answer": "No network signal may be caused by poor coverage, temporary network maintenance, SIM card problems, or device settings. Move to an area with better coverage, restart the phone, and reinsert the SIM card if necessary.",
+    "source": "Demo Telecom Support FAQ"
+  },
+  {
+    "id": "faq_004",
+    "category": "network",
+    "question": "How can I improve weak mobile network coverage?",
+    "answer": "Move to an open area or a location with better reception. Restart the phone and check whether network selection is set to automatic. Indoor walls and distance from network sites can affect signal strength.",
+    "source": "Demo Telecom Support FAQ"
+  },
+  {
+    "id": "faq_005",
+    "category": "sim",
+    "question": "What should I do if my SIM card is not working?",
+    "answer": "Restart your phone, remove and reinsert the SIM card, and check whether the SIM is detected. Test the SIM in another compatible device if possible. Contact the operator's customer support if the problem continues.",
+    "source": "Demo Telecom Support FAQ"
+  },
+  {
+    "id": "faq_006",
+    "category": "sim",
+    "question": "How can I troubleshoot SIM registration failure?",
+    "answer": "Check that the SIM card is inserted correctly and that the device supports the network. Restart the device and try automatic network selection. If registration still fails, contact customer support for account and SIM status verification.",
+    "source": "Demo Telecom Support FAQ"
+  },
+  {
+    "id": "faq_007",
+    "category": "data_balance",
+    "question": "How can I check my remaining mobile data balance?",
+    "answer": "Use the operator's official mobile application, USSD service, or customer support channel to check the remaining data allowance. The available method depends on the mobile operator. Verify the current method through the operator's official channels.",
+    "source": "Demo Telecom Support FAQ"
+  },
+  {
+    "id": "faq_008",
+    "category": "data_package",
+    "question": "What happens when my mobile data package expires?",
+    "answer": "When a data package expires, its unused data allowance may no longer be available. Whether standard data charges apply depends on the operator's current terms and conditions. Check the official package details before using mobile data.",
+    "source": "Demo Telecom Support FAQ"
+  },
+  {
+    "id": "faq_009",
+    "category": "apn",
+    "question": "What is an APN and why is it important?",
+    "answer": "APN stands for Access Point Name. It provides the network settings a mobile device uses to connect to mobile data services. Incorrect APN settings can prevent internet access. Use the APN configuration published by your mobile operator.",
+    "source": "Demo Telecom Support FAQ"
+  },
+  {
+    "id": "faq_010",
+    "category": "customer_support",
+    "question": "When should I contact telecom customer support?",
+    "answer": "Contact customer support if network, SIM, internet, billing, or package problems continue after basic troubleshooting. Provide a clear description of the issue and the steps already attempted. Never share your account password or OTP.",
+    "source": "Demo Telecom Support FAQ"
+  }
+]

@@ -1,5 +1,6 @@
 ﻿.git
 .pytest_cache
+
 venv/
 .venv/
 __pycache__/
@@ -13,11 +14,37 @@ logs/
 *.log
 .coverage
 htmlcov/
+
 .vscode/
 .idea/
 
-requirements_backup.txt
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# ChromaDB generated vector database
+data/chroma_db/
+chroma_db/
+
+# Local review and backup files
+requirements_backup*.txt
 Complete_Project_Review.txt
 First_Modification_Review.txt
 Second_Modification_Review.txt
 README_OLD.md
+
+# Node.js dependencies and frontend build files
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# Sensitive credentials
+client_secret.json
+token.json
+secrets/
+
+# Temporary and generated files
+*.tmp
+*.bak
