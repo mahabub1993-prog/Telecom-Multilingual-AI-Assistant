@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 import uvicorn
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -19,16 +20,22 @@ from app.services.llm_service import llm_service
 
 
 # ============================================================
+# CORS Configuration
+# ============================================================
+
+ALLOWED_ORIGINS = [
+    "https://telecom-ai-assistant-frontend.onrender.com",
+    "http://localhost:5173",
+]
+
+
+# ============================================================
 # Application Lifespan
 # ============================================================
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Manage application startup and shutdown."""
-
-    # --------------------------------------------------------
-    # Database Connection Verification
-    # --------------------------------------------------------
 
     try:
         with engine.connect() as connection:
@@ -44,19 +51,11 @@ async def lifespan(app: FastAPI):
         )
         raise
 
-    # --------------------------------------------------------
-    # Application Startup
-    # --------------------------------------------------------
-
     logger.info(
         "Telecom AI Assistant application started successfully."
     )
 
     yield
-
-    # --------------------------------------------------------
-    # Application Shutdown
-    # --------------------------------------------------------
 
     logger.info(
         "Telecom AI Assistant application is shutting down."
@@ -84,6 +83,14 @@ app = FastAPI(
 # ============================================================
 
 app.add_middleware(RequestIDMiddleware)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 # ============================================================
