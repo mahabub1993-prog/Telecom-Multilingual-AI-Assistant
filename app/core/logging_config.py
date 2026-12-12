@@ -105,6 +105,54 @@ class JSONFormatter(logging.Formatter):
         ):
             log_data["groq_status_code"] = status_code
 
+        # Safe RAG diagnostic fields
+        knowledge_count = getattr(
+            record,
+            "knowledge_results_count",
+            None,
+        )
+
+        if (
+            isinstance(knowledge_count, int)
+            and not isinstance(knowledge_count, bool)
+        ):
+            log_data["knowledge_results_count"] = knowledge_count
+
+        retrieved_faqs = getattr(
+            record,
+            "retrieved_faqs",
+            None,
+        )
+
+        if isinstance(retrieved_faqs, list):
+            safe_faqs = []
+
+            for item in retrieved_faqs[:3]:
+                if not isinstance(item, dict):
+                    continue
+
+                safe_item = {}
+
+                for field in ("faq_id", "category"):
+                    value = item.get(field)
+
+                    if isinstance(value, str):
+                        safe_item[field] = (
+                            SensitiveDataRedactor.redact(value[:100])
+                        )
+
+                distance = item.get("distance")
+
+                if (
+                    isinstance(distance, (int, float))
+                    and not isinstance(distance, bool)
+                ):
+                    safe_item["distance"] = distance
+
+                safe_faqs.append(safe_item)
+
+            log_data["retrieved_faqs"] = safe_faqs
+
         if record.exc_info:
             exception_text = self.formatException(
                 record.exc_info
